@@ -17,8 +17,8 @@
     },
     {
       "path": "DISTRIBUTION.json",
-      "bytes": 1149,
-      "sha256": "3ffb341b676f9384d1e392e8826fed4302fa64f9f243203deabe4d5227a5af65"
+      "bytes": 1156,
+      "sha256": "2991a77aef1fedc775a6be1f202674977a1c9cd3265f72582f9c740cd2d0201f"
     },
     {
       "path": "LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5732,
-      "sha256": "692a0c2a009b4220a90fa7bb0f6da9cb0e6b43bb326c58eabfa89a5d597da287"
+      "bytes": 8100,
+      "sha256": "dfdc6246fbc2a33b0a4bed3087671b9bdb7423c0ba9c370ad2c9cd0449dec2cc"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 19985,
-      "sha256": "6a01189cb81e04c3dd9cf9fff42d724ced87976f79f91f69a5e33fe222bfa7ea"
+      "bytes": 19998,
+      "sha256": "8cf70772f306ecc069d86c0ffc2f0e2159abc0d0a5fc0a1f4e87cc59c2cf3f57"
     },
     {
       "path": "constraints-models.txt",
@@ -76,11 +76,6 @@
       "sha256": "770329611539c2bcfa18616bf18db042ccecc3c33e62f3dd47f1e6eedc62b1c8"
     },
     {
-      "path": "docs/figures/binary-roc-auc.png",
-      "bytes": 117532,
-      "sha256": "5f286638fe78c7c2c9bea0b592f3436c8708c542b909148dc8843f2a6ae7d346"
-    },
-    {
       "path": "docs/figures/figure-1.png",
       "bytes": 598545,
       "sha256": "842d320d9b8ede04776908f3ae33ea14ebe144f0648f43939b249e6f9a983427"
@@ -89,6 +84,11 @@
       "path": "docs/figures/modification-coverage.png",
       "bytes": 63370,
       "sha256": "664ab8fc913ad76a0b744df6666af5233c5fc67886bffc19ceade07a96290c51"
+    },
+    {
+      "path": "docs/figures/multi-calls.png",
+      "bytes": 99589,
+      "sha256": "7f21a84eee60be46b2e36115b9781590ce8f270736e472def284ae55c19e24cf"
     },
     {
       "path": "docs/guide_20261104/CLI_help.txt",

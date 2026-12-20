@@ -212,7 +212,7 @@ Optionally supply a `--truth-column` for evaluation counts and metrics in the ru
 
 The CLI scores each read at a candidate position. Define the site rule separately for each modification and chemistry. Use the same class list, evidence source and strategy across samples.
 
-**Try a read filter.** This repeats the [quick start](README.md#4-quick-start) with a minimum confidence of 0.85 and saves only accepted modified calls.
+**Try a read filter.** This repeats the [binary example](README.md#5-binary-classification) with a minimum confidence of 0.85 and saves only accepted modified calls.
 
 ```bash
 nanoremix predict --input examples/minimal_binary_probabilities.csv \
