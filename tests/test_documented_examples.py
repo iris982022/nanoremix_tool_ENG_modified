@@ -100,3 +100,33 @@ def test_step6_multiple_references_for_one_read_are_rejected(tmp_path, capsys):
                  "--chemistry", "RNA004", "--format", "step6"]) == 2
     assert "multiple references" in capsys.readouterr().err
     assert not output.exists()
+
+
+def test_documented_multi_subset_keeps_the_full_input_axis(tmp_path):
+    source = Path(__file__).resolve().parents[1] / "docs/guide_20261104/examples/RNA004_both_probabilities.csv"
+    args = ["predict", "--input", str(source), "--chemistry", "RNA004", "--task", "multi",
+            "--input-kind", "probabilities", "--mode", "thirdgen", "--strategy", "s2"]
+    full, subset = tmp_path / "multi", tmp_path / "subset"
+    assert main([*args, "--mods", "all", "--output", str(full)]) == 0
+    assert main([*args, "--targets", "A,m6A,m1A", "--output", str(subset)]) == 0
+    calls = pd.read_csv(full / "thirdgen/s2/predictions.tsv", sep="\t")
+    restricted = pd.read_csv(subset / "thirdgen/s2/predictions.tsv", sep="\t")
+    assert calls.predicted_label.tolist() == ["m6A", "m5C", "Gm", "pseudoU"]
+    assert calls.confidence.round(3).tolist() == [0.689, 0.689, 0.697, 0.680]
+    assert restricted.record_key.tolist() == calls.record_key.tolist()
+    assert restricted.status.tolist() == ["ok"] + ["outside_selected_family"] * 3
+    assert restricted.loc[0, "predicted_label"] == "m6A"
+    assert round(restricted.loc[0, "confidence"], 3) == 0.697
+    np.testing.assert_allclose(restricted.loc[0, "selected_family_mass"], 1 - calls.loc[0, "prob_Am"])
+
+
+def test_documented_both_modes_and_strategies_write_four_tables(tmp_path):
+    source = Path(__file__).resolve().parents[1] / "docs/guide_20261104/examples/RNA004_both_probabilities.csv"
+    output = tmp_path / "compare"
+    assert main(["predict", "--input", str(source), "--chemistry", "RNA004", "--task", "multi",
+                 "--mods", "all", "--input-kind", "probabilities", "--mode", "both",
+                 "--strategy", "both", "--output", str(output)]) == 0
+    assert {p.relative_to(output).as_posix() for p in output.rglob("predictions.tsv")} == {
+        f"{mode}/{strategy}/predictions.tsv"
+        for mode in ("thirdgen", "fused") for strategy in ("s1", "s2")
+    }

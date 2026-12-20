@@ -77,12 +77,14 @@ Binary input has one pair probability per requested modification and strategy:
 `s1_prob_m6A`, `s2_prob_m6A`, etc. The value is P(modification | its Binary pair),
 not an unconditioned Multi score.
 
-Multi requires the **complete chemistry-native class axis**, with columns
-`s1_prob_A`, ..., `s1_prob_o8G`, and/or the equivalent `s2_prob_*` columns.
-Each native row must sum to one within absolute tolerance 1e-6.
-Use `nanoremix catalog` for class names. Supplying a selected subset alone loses
-the original probability mass and is deliberately rejected. Predictions only
-contain the selected output classes.
+Multi needs one column per label in the **full signal model** for each requested strategy. Use the `multi_thirdgen_labels` list from `nanoremix catalog`. Prefix each label with `s1_prob_` for S1 or `s2_prob_` for S2. Include both sets for `--strategy both`.
+
+| Chemistry | Columns per strategy | Complete input example |
+| --- | ---: | --- |
+| RNA002 | 18 | [RNA002 header and four rows](guide_20261104/examples/RNA002_both_probabilities.csv) |
+| RNA004 | 16 | [RNA004 header and four rows](guide_20261104/examples/RNA004_both_probabilities.csv) |
+
+For each strategy, the probabilities in each row must sum to 1 within an absolute tolerance of `1e-6`. A subset such as `--targets A,m6A,m1A` restricts the output labels. Keep all input columns so NanoRemix can measure the fraction of family probability retained by that subset.
 
 Legacy `s3_prob_*` columns are accepted for paper S2. Supplying both s2 and s3
 columns for the same class is ambiguous and rejected.

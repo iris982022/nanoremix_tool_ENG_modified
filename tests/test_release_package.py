@@ -54,6 +54,9 @@ def test_built_distribution_integrity_and_tampering(tmp_path):
 def test_public_relative_document_links_resolve(tmp_path):
     RELEASE.build(ROOT, tmp_path / "release")
     root = tmp_path / "release/NanoRemix"
+    readme = (root / "README.md").read_text()
+    for image in re.findall(r'<img\s+[^>]*src="([^"]+)"', readme):
+        assert (root / image).is_file(), image
     for path in root.rglob("*.md"):
         for destination in re.findall(r"\[[^\]]+\]\(([^)]+)\)", path.read_text()):
             if destination.startswith(("#", "https://", "http://")):

@@ -13,6 +13,6 @@
   "web_upload_stores_archive_without_extracting": true,
   "compact_package_note": "English README, complete user guide, CLI reference, and preprocessing commands. The five route-specific model ZIPs are distributed as Release assets.",
   "source_archive": "NanoRemix_GitHub_source.zip",
-  "documentation_update": "The English homepage presents Figure 1, modification coverage, worked Binary and Multi examples, and site filtering guidance.",
+  "documentation_update": "Step-by-step Binary and Multi tutorials, signal and sequence modes, matched feature examples and read-to-site filtering. The source ZIP includes all homepage images. The repository also provides a guide index and static CLI help and catalog snapshots.",
   "model_release": "https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0"
 }

@@ -1,12 +1,12 @@
 # NanoRemix User Guide
 
-This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 weights. The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
+This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 weights. For a first run, [install the CLI and try the probability examples](README.md#4-quick-start). The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
 
 1. [Choose a model and evidence route](#1-choose-a-model-and-evidence-route)
 2. [Preprocess raw reads](#preprocess-raw-reads)
 3. [Prepare the input table](#3-prepare-the-input-table)
 4. [Install and check the weights](#4-install-and-check-the-weights)
-5. [Run predictions](#run-predictions)
+5. [Run predictions](#run-predictions) · [Compare modes](#compare-modes) · [RNA002 worked example](#55-run-an-rna002-example-from-step4)
 6. [Interpret the output](#interpret-the-output) · [Site filtering and aggregation](#site-level-analysis)
 7. [CLI parameters and fusion calculations](#7-cli-parameters-and-fusion-calculations)
 
@@ -113,7 +113,35 @@ Use `'.[models,second]'` when you also compute sequence probabilities from 81 nt
 | Multi | [RNA002 Multi](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_RNA002_Multi_20261104.zip) | [RNA004 Multi](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_RNA004_Multi_20261104.zip) |
 | Sequence inference | [Shared SecondGen](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_SecondGen_20261104.zip) | Same shared ZIP |
 
-Extract the selected ZIP files at the repository root. They populate `models/` and contain the same `models/SHA256.json` index. To check the RNA004 Binary S2 assets used in the [feature examples](#53-rna004-feature-examples), run the following check.
+<a id="verify-downloads"></a>
+
+### 4.1 Verify the downloads and extract the weights
+
+For the [two RNA004 feature runs](README.md#7-run-the-trained-models), download the two RNA004 ZIPs above and the [release checksum list](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_release_assets_SHA256SUMS_20261104.txt). Save them in `data/downloads/` under the repository root. Start from a clean model directory. On macOS or Linux, run the following block from the repository root. For a single task, keep only its filename in the loop.
+
+```bash
+(
+  set -eu
+  sums=data/downloads/NanoRemix_v0.3.0_release_assets_SHA256SUMS_20261104.txt
+  for archive in NanoRemix_v0.3.0_models_RNA004_Binary_20261104.zip \
+                 NanoRemix_v0.3.0_models_RNA004_Multi_20261104.zip
+  do
+    expected=$(awk -v name="$archive" '$2 == name {print $1}' "$sums")
+    actual=$(shasum -a 256 "data/downloads/$archive" | awk '{print $1}')
+    if [ -z "$expected" ] || [ "$actual" != "$expected" ]; then
+      echo "Checksum failed for $archive" >&2
+      exit 1
+    fi
+    unzip -n "data/downloads/$archive"
+  done
+)
+```
+
+The archives share `models/SHA256.json`. The `-n` option preserves the first copy. For other tasks, use the corresponding release filenames and checksum entries. If downloads fail verification, stop and check the source and file contents. Only load [trusted model files](SECURITY.md). Hashes establish agreement with the supplied index. Pickle files and model source code can execute code.
+
+### 4.2 Check the selected model
+
+Check the RNA004 Binary S2 assets used in the [feature examples](#53-rna004-feature-examples).
 
 ```bash
 nanoremix doctor --model-root models --model-checksums models/SHA256.json \
@@ -150,7 +178,7 @@ nanoremix predict --input prepared002.csv --output results/rna002_binary \
 This example reads an aligned `sequence81` column and writes fusion and both component outputs. It requires the RNA004 Multi and SecondGen packages.
 
 ```bash
-nanoremix predict --input prepared004_with81.csv --output results/rna004_fusion \
+nanoremix predict --input prepared004_with81.csv --output results/own-rna004-fusion \
   --chemistry RNA004 --task multi --mods all --strategy s2 \
   --data-type biological --sequence-column sequence81 \
   --also-thirdgen --also-secondgen \
@@ -195,6 +223,60 @@ nanoremix predict --input docs/guide_20261104/examples/RNA004_prepared_with81.cs
 
 For sequence alone, change the mode to `--mode secondgen`, choose a new output directory and inspect `secondgen/none/predictions.tsv`.
 
+<a id="compare-modes"></a>
+
+### 5.4 Compare evidence modes and strategies
+
+Choose one classification task, then decide which evidence to use. Signal examples use the prediction default `--strategy s2`. Paths are relative to the new `--output` directory.
+
+| Option | Evidence required | Prediction folders |
+| --- | --- | --- |
+| `--mode thirdgen` | Signal features with weights, or signal probabilities | `thirdgen/s2/` |
+| `--mode secondgen` | Center identity plus an 81 nt sequence with the shared model, or 15 sequence probabilities | `secondgen/none/` |
+| `--mode fused` | Signal and sequence evidence at the same center | `fused/s2/` |
+| `--mode both` | Same inputs as `fused` | `thirdgen/s2/` and `fused/s2/` |
+
+**Try both switches together.** The [artificial RNA004 probability file](docs/guide_20261104/examples/RNA004_both_probabilities.csv) already supplies S1, S2 and all 15 sequence scores. This command needs only the basic installation.
+
+```bash
+nanoremix predict \
+  --input docs/guide_20261104/examples/RNA004_both_probabilities.csv \
+  --chemistry RNA004 --task multi --mods all --input-kind probabilities \
+  --mode both --strategy both --output results/compare
+find results/compare -name predictions.tsv | sort
+```
+
+```text
+results/compare/fused/s1/predictions.tsv
+results/compare/fused/s2/predictions.tsv
+results/compare/thirdgen/s1/predictions.tsv
+results/compare/thirdgen/s2/predictions.tsv
+```
+
+Use `--mode secondgen` for sequence alone. To also save the sequence branch alongside the two modes above, replace `--mode both` with `--data-type biological --also-thirdgen --also-secondgen` and choose a new output directory. Sequence-only results appear once because S1 and S2 apply to signal. Check `selected_labels_by_mode` in `run_manifest.json` before comparing modes.
+
+**Check the label scope.** For Multi fusion, `--fusion-scope extended` (default) keeps signal-only labels such as RNA004 hm5C, o8G and m1psi. The sequence model contributes to shared comparisons. Use `--fusion-scope common` to restrict the comparison to shared classes. See `evidence_source` per row. The default fusion weights of 1 and 1 and Binary bias of 0 are CLI settings. Report any changes with the validation data used to choose them.
+
+### 5.5 Run an RNA002 example from Step4
+
+Install the RNA002 Multi ZIP and the signal dependencies from [section 4](#4-install-and-check-the-weights). This example converts nine artificial Step4 events into five overlapping candidates. Use the same prepared table with `--task binary --mods all` and the RNA002 Binary ZIP for the three pairwise comparisons.
+
+```bash
+nanoremix prepare --input docs/guide_20261104/examples/RNA002_step4.tsv \
+  --chemistry RNA002 --format step4 --output results/step4.csv
+nanoremix doctor --chemistry RNA002 --task multi --mods all \
+  --strategy s2 --data-type synthetic --strict \
+  --model-root models --model-checksums models/SHA256.json
+nanoremix predict --input results/step4.csv \
+  --chemistry RNA002 --task multi --mods all --input-kind features \
+  --mode thirdgen --strategy s2 --keep-features \
+  --model-root models --model-checksums models/SHA256.json --trust-model-files \
+  --output results/step4-multi
+cat results/step4-multi/thirdgen/s2/selection_audit.tsv
+```
+
+`--keep-features` preserves the Step4 `id` used for the [coordinate join](docs/guide_20261104/PREPROCESSING.md#2-rna002-reference-coordinates-for-fusion). For either kit, check that candidate identifiers and coordinates survive conversion before grouping calls by site.
+
 <a id="interpret-the-output"></a>
 
 ## 6. Interpret the output
@@ -210,7 +292,7 @@ Optionally supply a `--truth-column` for evaluation counts and metrics in the ru
 
 ### 6.1 From read calls to site estimates
 
-The CLI scores each read at a candidate position. Define the site rule separately for each modification and chemistry. Use the same class list, evidence source and strategy across samples.
+The CLI scores each read at a candidate position. Define the site rule separately for each modification and chemistry. Use the same class list, evidence source and strategy across samples. Save results in a new directory for each run.
 
 **Try a read filter.** This repeats the [binary example](README.md#5-binary-classification) with a minimum confidence of 0.85 and saves only accepted modified calls.
 
@@ -231,16 +313,58 @@ Both example reads cover `site-001`. Before filtering, one of two reads favors m
 2. Use `--output-filter retained` or select `status=ok` from the default output. Count **all** accepted reads in the family, including the unmodified base and competing modifications. For m6A, divide the number called m6A by that total. A modified-only export omits the unmodified part of the denominator.
 3. Report total eligible reads, accepted coverage, modified count and fraction. Set minimum coverage and a mark-specific fraction or score cutoff with matched controls. Check agreement across replicates when available. If coverage falls below the required minimum, report insufficient support.
 
+**Run the calculation on the two-read example.** After the [Binary tutorial](README.md#5-binary-classification) and the filter command above, compare the two audit tables. Each contains one observation per read at one site in one sample.
+
+```bash
+python - <<'PY'
+from pathlib import Path
+import pandas as pd
+
+for run in ("quickstart", "filtered"):
+    audit = Path("results") / run / "thirdgen/s2/selection_audit.tsv"
+    rows = pd.read_csv(audit, sep="\t")
+    accepted = rows.loc[rows.status.eq("ok") & rows.center_ref_base.eq("A")]
+    if accepted.duplicated(["site_id", "read_id"]).any():
+        raise ValueError("Repeated read at this site")
+    for site, group in accepted.groupby("site_id"):
+        count = group.predicted_label.eq("m6A").sum()
+        print(run, site, f"{count}/{len(group)}", f"{count / len(group):.2f}")
+PY
+```
+
+```text
+quickstart site-001 1/2 0.50
+filtered site-001 1/1 1.00
+```
+
+This is a fraction of accepted calls. To apply it across samples, include sample, reference, position and strand in the grouping and duplicate checks. Report sites with zero accepted coverage as unscored.
+
 When you restrict a Multi analysis to a few labels, `--min-selected-mass` checks how much of the original family probability those labels retained. `--min-confidence` checks the leading probability after selection. Both default to 0.0. A narrow class list can raise conditional confidence even when the selected labels account for little of the original signal.
 
 **Reproduce the site score in Figure 1.** With `--strategy both`, match the same accepted observations across S1 and S2 using `record_key`. For each site, average the per-read probabilities for each class separately within each strategy. Take the geometric mean of the two averages for each class and divide by the sum of these geometric means across the family. If there are no matched reads or that sum is zero, leave the site unscored. This downstream score differs from the fraction of reads assigned a label. The CLI saves the two input tables separately.
 
 ## 7. CLI parameters and fusion calculations
 
+To inspect the installed version, run the commands below. The [repository reference index](https://github.com/iris982022/nanoremix_tool_ENG_modified/tree/main/docs/guide_20261104) also contains saved help and catalog files.
+
+```bash
+nanoremix predict --help
+nanoremix catalog
+mkdir -p results
+nanoremix catalog > results/catalog.json
+for cmd in predict validate catalog doctor prepare
+do
+  nanoremix "$cmd" --help
+done > results/CLI_help.txt
+```
+
 - [Full CLI reference](docs/OPTIONS.md) covers global flags, input/output controls, preprocessing, model checks, fusion, filtering and all runtime options.
 - [Input contract](docs/INPUTS.md) documents FASTA coordinates, probability axes, identity matching and invalid-row behavior.
+- [Example tables](docs/guide_20261104/examples/README.md) include artificial features, probabilities and input conversions.
 - [Model assets](docs/MODELS.md) documents the model layout, hash index, dependency versions and scope of preflight checks.
 
 Binary fusion applies a weighted sum of second- and third-generation log-odds, adds the fixed Binary bias, then applies the sigmoid. With both weights set to 1 and zero bias, probabilities of 0.8 and 0.6 combine to approximately 0.857. Multi conditions on the selected reference family and multiplies the weighted probabilities of classes shared by the two branches. The default `extended` mode retains the third-generation mass for classes unique to that branch. `common` restricts selection to classes supported by both. The internal Multi model weights and temperatures are defined by the released manifests.
+
+[Frozen Multi parameters](docs/guide_20261104/frozen_multi_fusion.json) · [Weight hashes](docs/guide_20261104/model_path_mapping.tsv) · [Source provenance](docs/guide_20261104/provenance.json)
 
 [Source notice](NOTICE.md) · [License status](LICENSE)
