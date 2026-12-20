@@ -1,52 +1,61 @@
-<h1 align="center">NanoRemix</h1>
-
-<p align="center"><strong>RNA modification detection from Oxford Nanopore direct RNA sequencing</strong></p>
+<h1 align="center"><img src="docs/figures/nanoremix.svg" width="960" alt="NanoRemix · RNA modification detection from nanopore direct RNA reads. Illustrative signal, read calls and site fraction."></h1>
 
 <div align="center">
 
-[Framework](#1-model-framework) · [Coverage](#2-modification-coverage) · [Signal models](#3-signal-models) · [Quick start](#4-quick-start) · [Parameters](#43-parameter-selection) · [Binary and Multi](#5-binary-and-multi-class-prediction) · [Reads to sites](#6-from-reads-to-sites)
+**[Quick start](#4-quick-start)**　·　**[Prepare inputs](#42-prepare-model-inputs)**　·　**[Parameters](#43-parameter-selection)**　·　**[Run models](#5-binary-and-multi-class-prediction)**　·　**[Site analysis](#6-from-reads-to-sites)**
+
+[Framework](#1-model-framework) · [Coverage](#2-modification-coverage) · [Signal models](#3-signal-models) · [User guide](USER_GUIDE.md) · [Model weights](USER_GUIDE.md#4-install-and-check-the-weights)
 
 </div>
 
 <a id="1-overview"></a>
+<a id="1-model-framework"></a>
 
-## 1. Model framework
+## <img src="docs/figures/pore.svg" width="24" height="24" alt=""> 1. Model framework
 
-NanoRemix estimates which form of a nucleotide is present at **one position on one RNA read**. As the nucleotide moves through the pore, it contributes to several overlapping current measurements. The signal model combines these measurements with the surrounding sequence. An optional sequence model uses an 81 nt window centered on the same base.
-
-![Figure 1. NanoRemix training and test data, signal and sequence classifiers, and read-level and site-level analysis.](docs/figures/figure-1.png)
-
-**Figure 1.** The lower left panel follows one nucleotide through nine RNA004 windows. The two model branches in the middle produce class probabilities. On the right, NanoRemix can combine these probabilities for each read. [Site analysis](#6-from-reads-to-sites) then combines evidence across reads covering the same position. [View full size](docs/figures/figure-1.png)
-
-## 2. Modification coverage
-
-The RNA002 and RNA004 signal models cover **15 distinct modifications**. They share 11 modifications and both recognize unmodified A, C, G and U.
-
-![RNA002 covers 14 modifications, including I, f5C and m7G. RNA004 covers 12, including Gm. The other 11 are shared.](docs/figures/modification-coverage.png)
-
-For I, f5C, Ψ and m1Ψ in the figure, use `Inosine`, `FormylC`, `pseudoU` and `m1psi` on the command line. [All labels by base and chemistry](USER_GUIDE.md#model-coverage)
-
-## 3. Signal models
+NanoRemix scores RNA modifications at **one candidate position on one read** from Oxford Nanopore direct RNA sequencing. The signal model follows a nucleotide through overlapping pore windows. An optional sequence model adds evidence from an 81 nt window centered on the same base.
 
 <p align="center">
-  <img src="docs/figures/figure-2a.png" width="660" alt="Figure 2a. RNA002 and RNA004 sensing windows and four measurements of the current signal.">
+  <img src="docs/figures/figure-1.png" width="740" alt="NanoRemix framework with signal and sequence models, per-read predictions and downstream site analysis.">
 </p>
 
-*Figure 2a. Each pore window contributes four signal features.*
+**Figure 1.** The lower left panel follows a single base through nine RNA004 windows. The right panels show how to combine evidence for each read and summarize reads at a site. [View full size ↗](docs/figures/figure-1.png)
 
-**Input.** The pore on the left senses the 5-mer (RNA002) or 9-mer (RNA004) shown in the middle. As the strand advances, the target occupies a different position in each overlapping window. The four panels on the right show the mean, median and standard deviation of the current, plus the dwell length for each window. Five overlapping 5-mers give **9 nt of context and 20 values**. Nine overlapping 9-mers give **17 nt and 36 values**.
+<a id="2-modification-coverage"></a>
 
-**Prediction.** S1 scores each window separately and combines the scores. S2 scores all windows and their flanking bases together. Both strategies support Binary and Multi. [Choose model weights](docs/MODELS.md)
+## <img src="docs/figures/pore.svg" width="24" height="24" alt=""> 2. Modification coverage
 
-**Output.** In `predictions.tsv`, an accepted row (`status=ok`) contains a probability for each competing label, the winning `predicted_label` and its `confidence`. For example, if `prob_m6A=0.90` and `prob_A=0.10` in a Binary run, the call is `m6A` with confidence `0.90` on that read.
+The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** across A, C, G and U. Each dot marks a modification supported by that kit.
 
-On the synthetic RNA004 panel *ivet004 Construct*, the study reported 96.4% multi-class accuracy and a macro-F1 of 0.965 (Fig. 4e).
+![RNA002 supports 14 modifications and RNA004 supports 12. Eleven are shared.](docs/figures/modification-coverage.png)
 
-## 4. Quick start
+**CLI labels**　I → `Inosine`　·　f5C → `FormylC`　·　Ψ → `pseudoU`　·　m1Ψ → `m1psi`
+
+[View labels by base and kit →](USER_GUIDE.md#model-coverage)
+
+<a id="3-signal-models"></a>
+
+## <img src="docs/figures/signal.svg" width="24" height="24" alt=""> 3. Signal models
+
+<p align="center">
+  <img src="docs/figures/figure-2a.png" width="660" alt="Figure 2a. RNA002 and RNA004 sensing windows and four signal features.">
+</p>
+
+**Figure 2a.** Read from left to right. As the strand moves through the pore, each window contributes the mean, median and standard deviation of the current, plus the dwell length.
+
+| Stage | What happens at one candidate position |
+| --- | --- |
+| **Input** | RNA002 uses five overlapping 5-mers (9 nt, 20 values). RNA004 uses nine overlapping 9-mers (17 nt, 36 values). |
+| **Model** | S1 combines individual window scores. S2 scores all windows and their flanking bases together. |
+| **Output** | For each `status=ok` row in `predictions.tsv`, `predicted_label` gives the winning label and `confidence` gives its probability among the selected candidates. |
+
+<a id="4-quick-start"></a>
+
+## <img src="docs/figures/controls.svg" width="24" height="24" alt=""> 4. Quick start
 
 ### 4.1 Install and check the environment
 
-Use Python 3.10 or 3.11. Run the Bash examples from the repository root and choose a fresh output path for each run.
+Use Python 3.10 or 3.11. After installation, run commands from the repository root with a fresh output path each time.
 
 ```bash
 git clone https://github.com/iris982022/nanoremix_tool_ENG_modified.git
@@ -58,12 +67,29 @@ nanoremix --version
 nanoremix catalog --chemistry RNA004
 ```
 
-The CLI should report `0.3.1`. This installation is enough for the [two-read example](#two-read-example).
+<a id="two-read-example"></a>
 
 <details>
-<summary><strong>For signal inference, install the model dependencies and verify the weights</strong></summary>
+<summary><strong>Try two reads without downloading weights</strong></summary>
 
-Install the [v0.3.0 weights](USER_GUIDE.md#4-install-and-check-the-weights) for your chemistry and task. For both examples in Section 5, [verify and extract](USER_GUIDE.md#verify-downloads) the RNA004 Binary and Multi ZIPs into `models/`.
+The [example CSV](examples/minimal_binary_probabilities.csv) contains S2 probabilities for two reads at one site.
+
+```bash
+nanoremix predict --input examples/minimal_binary_probabilities.csv \
+  --chemistry RNA004 --task binary --mods m6A \
+  --input-kind probabilities --mode thirdgen --strategy s2 \
+  --output results/quickstart
+cat results/quickstart/thirdgen/s2/predictions.tsv
+```
+
+Expect `m6A` on `read-001` and `A` on `read-002`. [Calculate the site fraction](#6-from-reads-to-sites)
+
+</details>
+
+<details>
+<summary><strong>Install and verify weights for the Section 5 examples</strong></summary>
+
+[Download the RNA004 Binary and Multi packages](USER_GUIDE.md#4-install-and-check-the-weights) and [verify and extract the ZIPs](USER_GUIDE.md#verify-downloads) in the repository root. For a single task, keep only the corresponding task in the loop.
 
 ```bash
 python -m pip install -e '.[models]' -c constraints-models.txt
@@ -75,20 +101,27 @@ do
 done
 ```
 
-Check for `"preflight_passed": true` for each task. Here `synthetic` limits the check to signal models. Use `--trust-model-files` only with [verified weights](SECURITY.md). [Model setup and macOS OpenMP](docs/MODELS.md#install-and-verify)
+Check for `"preflight_passed": true` for each task. Here `synthetic` limits `doctor` to signal models. Use `--trust-model-files` only with [verified weights](SECURITY.md). [Model setup and macOS OpenMP](docs/MODELS.md#install-and-verify)
 
 </details>
 
 ### 4.2 Prepare model inputs
 
-Start with the pipeline for your sequencing kit. If you already have a prepared table, check the [input columns](#prepared-table) below. The upstream tools use [separate environments](docs/guide_20261104/PREPROCESSING.md). Run `nanoremix prepare` in the environment from Section 4.1.
+Choose the workflow for your kit. The numbers below follow the operations in the example commands. **Step4** and **Step6** name the feature tables that `nanoremix prepare` accepts. Already have a [prepared table](#prepared-table)? Go to [parameter selection](#43-parameter-selection).
 
-**RNA002 · FAST5 to Step4.** Basecall with Guppy, split the output into single-read FAST5 files, then use Tombo and GraphMap to align the signal to the matching transcriptome. Extract 5-mer events and keep the coordinate file alongside the Step4 TSV.
+#### RNA002 · FAST5 → Step4 TSV
+
+| Step | Recommended tool | Result |
+| :---: | --- | --- |
+| 1 | **Guppy** with `--fast5_out` | Basecalled FAST5 files |
+| 2 | **ont-fast5-api** · `multi_to_single_fast5` | One FAST5 file per read |
+| 3 | **Tombo** with **GraphMap** | Signal aligned to the matching transcriptome |
+| 4 | `extract_tombo_step4.py` | **Step4** TSV with 5-mer features and a separate coordinate file |
 
 <details>
-<summary><strong>RNA002 commands</strong> · Guppy, single-read FAST5, Tombo and Step4 extraction</summary>
+<summary><strong>Show RNA002 commands for steps 1–4</strong></summary>
 
-Start with a fresh `run002/` directory. Replace the input paths, flow cell and Python executable for your setup. Ensure `guppy_basecaller`, `multi_to_single_fast5`, `tombo` and `graphmap` are on your `PATH`. The [reference pipeline](docs/guide_20261104/PREPROCESSING.md#1-rna002-fast5-to-step4) uses Guppy 6.3.8, ont-fast5-api 4.1.1, Tombo 1.0 and GraphMap 0.5.2.
+Use a fresh run directory and set the paths for your sample and [upstream tools](docs/guide_20261104/PREPROCESSING.md#1-rna002-fast5-to-step4). The example uses a FLO-MIN106 flow cell and a CUDA device.
 
 ```bash
 (
@@ -120,12 +153,21 @@ nanoremix prepare --input run002/sample.step4.feature.tsv \
   --chemistry RNA002 --format step4 --output prepared002.csv
 ```
 
-**RNA004 · POD5 to Step6.** We recommend Dorado with move tables (`--emit-moves`), alignment to the matching reference, and Remora for 9-mer signal extraction. Merge the features and coordinates into a Step6 CSV.
+#### RNA004 · POD5 → Step6 CSV
+
+| Step | Recommended tool | Result |
+| :---: | --- | --- |
+| 1 | **Dorado** · `basecaller --emit-moves` | Basecalled BAM with move tables |
+| 2 | **Dorado** · `aligner` | Reads aligned to the matching reference |
+| 3 | **SAMtools** · `view` | Primary mapped alignments with MAPQ ≥ 10 |
+| 4 | **SAMtools** · `sort` and `index` | Coordinate-sorted BAM and its index |
+| 5 | **Remora** via `feature_extraction_rna004.py` | 9-mer signal features and matching coordinates |
+| 6 | `merge_step6.py` | **Step6** CSV combining features and coordinates |
 
 <details>
-<summary><strong>RNA004 commands</strong> · Dorado, SAMtools, Remora and Step6 merge</summary>
+<summary><strong>Show RNA004 commands for steps 1–6</strong></summary>
 
-Place the POD5 files for one split under `pod5/split0/`. The [reference pipeline](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6) uses Dorado 1.3.0 and ont-remora 3.3.0. Set the paths below to your local files. The regions CSV has columns `seqnames,start,end,strand`. The zero-based interval `[start,end)` lists **9-mer start positions**. A center at position 100 needs starts 92 through 100, so use `[92,101)`.
+Place one split of POD5 files under `pod5/split0/`. Set the paths for your [Dorado model and Remora environment](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6). The regions CSV uses `seqnames,start,end,strand`. Its zero-based, half-open intervals specify **9-mer start positions**. For a center at 100, use `[92,101)`.
 
 ```bash
 (
@@ -153,7 +195,8 @@ Place the POD5 files for one split under `pod5/split0/`. The [reference pipeline
 
 </details>
 
-The built-in Step6 converter requires **explicit `+` strands** and one reference per read. For negative or mixed strands, use a [strand-aware prepared table](docs/KNOWN_LIMITATIONS.md) that preserves the orientation of both sequence and signal.
+> [!IMPORTANT]
+> The built-in Step6 converter requires explicit `+` strands and one reference per read. For negative or mixed strands, use a [strand-aware preparation method](docs/KNOWN_LIMITATIONS.md) that preserves sequence and signal orientation.
 
 ```bash
 nanoremix prepare --input run004/step6.csv \
@@ -162,56 +205,59 @@ nanoremix prepare --input run004/step6.csv \
 
 <a id="prepared-table"></a>
 
-**Prepared table.** Use a CSV or TSV with a header and one row per candidate per read. Keep the signal normalization used by the extractor. Both chemistries use the column name `9mer_final`. The four signal columns for window `i` are `mean_output{i}`, `median_output{i}`, `std_output{i}` and `length_output{i}`, starting at `i=1`.
+#### Prepared table
 
-| Example input | `9mer_final` | Window indices | Example columns for the last window |
-| --- | --- | --- | --- |
-| [RNA002 CSV](docs/guide_20261104/examples/RNA002_prepared_with81.csv) | 9 nt, center at base 5 | 1–5 | `mean_output5` … `length_output5` |
-| [RNA004 CSV](docs/guide_20261104/examples/RNA004_prepared_with81.csv) | 17 nt, center at base 9 | 1–9 | `mean_output9` … `length_output9` |
+Use a CSV or TSV with one row per candidate position on each read. Keep the original signal normalization. Each window has four columns, starting with `mean_output1`, `median_output1`, `std_output1` and `length_output1`.
 
-For site analysis, keep `sample_id`, `read_id`, `reference_name`, `pos` and `strand` with each candidate. For RNA002, [join the coordinate file by `id`](docs/guide_20261104/PREPROCESSING.md#2-rna002-reference-coordinates-for-fusion). For positive-strand RNA004 Step6, use `ref_name` and the zero-based center `ref_start + 4`. Use a unique `record_key` when joining observations. [Input columns and examples](docs/INPUTS.md#prepared-feature-input)
+| Example | `9mer_final` | Window indices |
+| --- | --- | --- |
+| [RNA002 CSV](docs/guide_20261104/examples/RNA002_prepared_with81.csv) | 9 nt, center at base 5 | 1–5 |
+| [RNA004 CSV](docs/guide_20261104/examples/RNA004_prepared_with81.csv) | 17 nt, center at base 9 | 1–9 |
+
+For site analysis, retain sample, read, reference, position and strand. For RNA002, [join coordinates by `id`](docs/guide_20261104/PREPROCESSING.md#2-rna002-reference-coordinates-for-fusion). For positive-strand RNA004 Step6, use `ref_name` and the zero-based center `ref_start + 4`. [Input columns and examples →](docs/INPUTS.md#prepared-feature-input)
 
 ### 4.3 Parameter selection
 
-**Choose the task and candidate labels.** Use `--task binary` to test a modification against its unmodified base. Use `--task multi` to compare several forms of the same base. Select labels with **one** of `--mods` and `--targets`.
+#### ① Select the comparison
 
-| Selection | Example | Labels considered |
+Choose `binary` for modified vs unmodified or `multi` for competing forms of one base. With `--mods`, matching unmodified bases are included by default. For an exact Multi comparison, use `--targets` and list every candidate, including any unmodified base.
+
+| Task | Arguments | Comparison |
 | --- | --- | --- |
-| One Binary pair | `--task binary --mods m6A` | A and m6A |
-| Several Binary pairs | `--task binary --mods m6A,m5C` | A vs m6A at A positions and C vs m5C at C positions |
-| All three Binary pairs | `--task binary --mods all` | Adds U vs pseudoU to the two pairs above. G has no Binary pair. |
-| Multi subset | `--task multi --mods m6A,m1A` | A, m6A and m1A with the default `--canonical matching` |
-| Exact Multi list | `--task multi --targets A,m6A,m1A` | Exactly the listed labels. Include A explicitly to allow an unmodified call. |
-| All Multi labels | `--task multi --mods all` | All supported labels for the center base. At RNA004 A, these are A, m6A, m1A and Am. |
+| **Binary** | `--task binary --mods m6A` | A vs m6A |
+| | `--task binary --mods m6A,m5C` | A vs m6A at A sites, C vs m5C at C sites |
+| | `--task binary --mods all` | All three pairs, including U vs pseudoU. G has no Binary pair. |
+| **Multi** | `--task multi --mods m6A,m1A` | A, m6A and m1A |
+| | `--task multi --targets m6A,m1A` | Only m6A and m1A. Add `A` to allow an unmodified call. |
+| | `--task multi --mods all` | All supported labels for the center base. At an RNA004 A in signal mode, these are A, m6A, m1A and Am. |
 
-With `--mods`, `--canonical matching` adds the corresponding unmodified bases. `--canonical all` includes all four unmodified bases. For `--targets`, each modification needs at least one competitor in the same base family. For example, `--targets m6A,m1A` forces a choice between those two modifications at A positions. Include `A` when an unmodified base is possible.
+#### ② Choose the input and evidence
 
-**Choose the input and evidence.** The signal and sequence branches can run separately or together.
+| Parameter | How to choose |
+| --- | --- |
+| `--chemistry` | Set `RNA002` or `RNA004`. The default `auto` uses the chemistry column or context length. |
+| `--input-kind` | `features` (default) uses signal weights. `probabilities` reads [precomputed scores](docs/INPUTS.md#precomputed-probabilities). |
+| `--mode` | `thirdgen` uses signal, `secondgen` uses sequence, `fused` combines them, and `both` saves signal and fused calls separately. |
+| `--strategy` | `s1` scores individual windows, `s2` (default) scores them jointly, and `both` saves each strategy separately. |
 
-| Parameter | Choices | How to choose |
-| --- | :---: | --- |
-| `--chemistry` | 3 | `RNA002` or `RNA004` selects the kit. `auto` (default) uses the chemistry column or context length. |
-| `--input-kind` | 2 | `features` (default) runs the signal model with weights. `probabilities` reads [precomputed scores](docs/INPUTS.md#precomputed-probabilities). |
-| `--mode` | 4 | `thirdgen` uses signal, `secondgen` uses sequence, `fused` combines them, and `both` writes signal and fused results separately. |
-| `--strategy` | 3 | `s1` combines individual window scores. `s2` (default) scores windows jointly. `both` writes separate S1 and S2 tables. |
+When using precomputed Multi scores, supply the full label set even for a subset. For [sequence evidence](docs/INPUTS.md#sequence-input), use an aligned 81 nt window with the sequence model or all 15 sequence probabilities.
 
-For Multi with precomputed scores, keep the [full probability vector](docs/INPUTS.md#precomputed-probabilities) even when you select a subset. For sequence evidence, supply an aligned 81 nt window with the sequence model or [all 15 sequence probabilities](docs/INPUTS.md#sequence-input). As a shortcut, replace `--mode` with `--data-type synthetic` for signal only or `--data-type biological` for fusion. [Examples for each mode](USER_GUIDE.md#compare-modes)
+#### ③ Filter and export
 
-**Filter the calls.** Confidence depends on the candidates you keep. In the [RNA004 probability example](docs/guide_20261104/examples/RNA004_both_probabilities.csv), excluding Am raises the S2 confidence for m6A on `read-0` from 0.689 to 0.697 because NanoRemix rescales the remaining probabilities.
+| Parameter | Effect |
+| --- | --- |
+| `--min-confidence` | Require a minimum probability for the winning label. |
+| `--min-selected-mass` | Require the selected labels to retain a minimum fraction of the family probability before rescaling. |
+| `--output-filter` | Export every row (`all`, default), accepted calls (`retained`) or accepted modifications (`modified`). |
 
-| Parameter | Default | Effect |
-| --- | --- | --- |
-| `--min-confidence` | `0` | Set a minimum probability for the winning label, including unmodified calls. |
-| `--min-selected-mass` | `0` | Set the minimum fraction of the original family probability that a subset must retain before rescaling. |
-| `--output-filter` | `all` | `all` exports every row, `retained` keeps accepted calls, and `modified` keeps only accepted modifications. The audit always includes every row. |
-
-Both thresholds range from 0 to 1. [Common options](docs/OPTIONS.md#predict-and-validate) · Run `nanoremix predict --help` for the full list.
+Both thresholds range from 0 to 1 and default to 0. `selection_audit.tsv` keeps every input row. [Common options](docs/OPTIONS.md) · [Compare modes](USER_GUIDE.md#compare-modes)
 
 <a id="7-run-the-trained-models"></a>
+<a id="5-binary-and-multi-class-prediction"></a>
 
-## 5. Binary and multi-class prediction
+## <img src="docs/figures/controls.svg" width="24" height="24" alt=""> 5. Binary and multi-class prediction
 
-[Install and verify the weights](#41-install-and-check-the-environment) first. Both commands run S2 on the same [four artificial RNA004 observations](docs/guide_20261104/examples/RNA004_prepared_with81.csv). For your own data, replace `--input` with `prepared004.csv` or use `prepared002.csv` with `--chemistry RNA002` and the corresponding weights.
+[Install and verify the weights](#41-install-and-check-the-environment) first. Both commands use the same [four artificial RNA004 observations](docs/guide_20261104/examples/RNA004_prepared_with81.csv). For your own table, change `--input` and match the kit and weights to your data.
 
 <a id="5-binary-classification"></a>
 
@@ -237,96 +283,32 @@ nanoremix predict --input docs/guide_20261104/examples/RNA004_prepared_with81.cs
 cat results/multi/thirdgen/s2/predictions.tsv
 ```
 
-**Example.** At the C position on `read-1`, Binary compares C with m5C and calls `m5C` (0.704). Multi also considers hm5C and ac4C and calls `ac4C` (0.695). Each confidence is conditional on the labels in that comparison.
+> **Example on `read-1`.** Binary chooses `m5C` over C. Multi also considers hm5C and ac4C and chooses `ac4C`.
 
 <a id="7-from-reads-to-sites"></a>
 <a id="8-from-reads-to-sites"></a>
+<a id="6-from-reads-to-sites"></a>
 
-## 6. From reads to sites
+## <img src="docs/figures/signal.svg" width="24" height="24" alt=""> 6. From reads to sites
 
-<a id="two-read-example"></a>
+**Filter reads.** Apply [confidence and label filters](#43-parameter-selection), then keep `status=ok` rows from `selection_audit.tsv`. Count each read once per sample, reference position and strand, separately for each mode and strategy. Choose coverage thresholds using matched controls.
 
-**Two reads at one site.** The [example CSV](examples/minimal_binary_probabilities.csv) supplies S2 probabilities for two reads at `site-001`. This example runs without model weights.
+**Fraction called modified.** At site $s$, divide the number of accepted reads called $m$ by all accepted reads for that base, including unmodified and competing calls.
 
-```bash
-nanoremix predict --input examples/minimal_binary_probabilities.csv \
-  --chemistry RNA004 --task binary --mods m6A \
-  --input-kind probabilities --mode thirdgen --strategy s2 \
-  --output results/quickstart
-```
+$$
+f_m(s)=\frac{N_m(s)}{N_{\mathrm{accepted}}(s)}
+$$
 
-**Calculate the fraction called m6A.** Count each accepted read once per site, including reads called unmodified A. Use `selection_audit.tsv` to keep the denominator available even when `--output-filter modified` is set. In this example, `site_id` identifies a single position in one sample and strand.
+In the [two-read example](#two-read-example), one of two accepted reads is called m6A, so the fraction is **0.50**.
 
-```bash
-python - <<'PY'
-import pandas as pd
+**S1 × S2 site score (Figure 1).** For each label $c$, let $\bar p_{1,c}$ and $\bar p_{2,c}$ be the S1 and S2 mean probabilities over the same accepted reads. Normalize the geometric means across the selected family $C$.
 
-audit = pd.read_csv("results/quickstart/thirdgen/s2/selection_audit.tsv", sep="\t")
-keys = ["site_id"]
-reads = audit.loc[audit["center_ref_base"].eq("A")].copy()
-ids = keys + ["read_id"]
-if reads[ids].isna().any().any() or reads.duplicated(ids).any():
-    raise ValueError("Check site and read identifiers before counting")
-reads["accepted"] = reads["status"].eq("ok")
-reads["m6A"] = reads["accepted"] & reads["predicted_label"].eq("m6A")
-sites = reads.groupby(keys)[["accepted", "m6A"]].sum()
-sites["fraction_m6A"] = sites["m6A"].div(sites["accepted"].where(sites["accepted"] > 0))
-sites.to_csv("results/quickstart/sites.tsv", sep="\t", na_rep="NA")
-print(sites)
-PY
-```
+$$
+P_c(s)=\frac{\sqrt{\bar p_{1,c}(s)\,\bar p_{2,c}(s)}}{\sum_{k\in C}\sqrt{\bar p_{1,k}(s)\,\bar p_{2,k}(s)}}
+$$
 
-```text
-          accepted  m6A  fraction_m6A
-site_id
-site-001         2    1           0.5
-```
-
-One read favors m6A and one favors A, so the fraction is **1/2 = 0.50**. A site with zero accepted reads gets `NA`.
-
-For your own Binary or Multi run, use its audit file and change the output path. Set `keys = ["sample_id", "reference_name", "pos", "strand"]` after [adding those columns](#prepared-table). Keep all accepted competitors for the base in the denominator. Choose minimum coverage and support thresholds using matched controls.
-
-<details>
-<summary><strong>Compute the S1 × S2 site score in Figure 1</strong></summary>
-
-The figure uses the probabilities for each label. At each site, take the mean across the same accepted reads for each strategy, then the geometric mean across S1 and S2 for each label. Normalize these values across the competing labels. This example uses the A family in the [RNA004 Multi probability table](docs/guide_20261104/examples/RNA004_both_probabilities.csv).
-
-```bash
-nanoremix predict --input docs/guide_20261104/examples/RNA004_both_probabilities.csv \
-  --chemistry RNA004 --task multi --mods all --mode thirdgen \
-  --input-kind probabilities --strategy both --output results/site-score
-
-python - <<'PY'
-import pandas as pd
-
-keys = ["sample_id", "reference_name", "site_id", "strand"]
-cols = ["prob_A", "prob_m6A", "prob_m1A", "prob_Am"]
-
-def read_calls(strategy):
-    path = f"results/site-score/thirdgen/{strategy}/predictions.tsv"
-    table = pd.read_csv(path, sep="\t")
-    calls = table.loc[table["center_ref_base"].eq("A") & table["status"].eq("ok")]
-    return calls.set_index("record_key", verify_integrity=True)
-
-s1, s2 = read_calls("s1").align(read_calls("s2"), join="inner", axis=0)
-ids = keys + ["read_id"]
-if not s1[ids].equals(s2[ids]) or s1[ids].isna().any().any() or s1.duplicated(ids).any():
-    raise ValueError("Check matched read and site identifiers")
-mean1 = s1.groupby(keys)[cols].mean()
-mean2 = s2.groupby(keys)[cols].mean()
-scores = (mean1 * mean2).pow(0.5)
-total = scores.sum(axis=1)
-scores = scores.div(total.where(total > 0), axis=0)
-scores["matched_reads"] = s1.groupby(keys).size()
-scores.to_csv("results/site-score/sites.tsv", sep="\t", na_rep="NA")
-print(scores.round(3).to_string())
-PY
-```
-
-For `site-0` the two strategies share one accepted read and the m6A score is **0.689**. Sites without matched reads are absent from the output. A zero normalization sum gives `NA`. To use your own Multi predictions, run Section 5.2 with `--strategy both` and a new output directory. Update the path, site keys, center base and probability columns to match the selected family.
-
-</details>
+Leave a result unscored if it has no eligible reads or a zero denominator. [Worked calculations →](USER_GUIDE.md#site-level-analysis)
 
 ---
 
-[Site filtering and the S1 × S2 score in Figure 1](USER_GUIDE.md#site-level-analysis) · [User guide](USER_GUIDE.md) · [Pretrained models](https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0) · [CLI options](docs/OPTIONS.md) · [Limitations](docs/KNOWN_LIMITATIONS.md) · [License](LICENSE)
+[User guide](USER_GUIDE.md) · [Model weights](docs/MODELS.md) · [Input formats](docs/INPUTS.md) · [CLI options](docs/OPTIONS.md) · [Limitations](docs/KNOWN_LIMITATIONS.md) · [License](LICENSE)

@@ -17,8 +17,8 @@
     },
     {
       "path": "DISTRIBUTION.json",
-      "bytes": 1291,
-      "sha256": "4788ac4fad548a72c4a3d716a4ed209928191da5054c52550b4ee8dcc3456407"
+      "bytes": 1216,
+      "sha256": "56d677cbc18f6e47f37c1acb8e87680fa3e2f60e0b55320891256946c1b32569"
     },
     {
       "path": "LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 19725,
-      "sha256": "c116a15c3f386960699fc35ce73886e37561121619285b04cecdced264bf7249"
+      "bytes": 15818,
+      "sha256": "4e34a54a49975e325adfec01b470d278b7f66554427260b546d67da193fe163c"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 25573,
-      "sha256": "031dc9aa63f5f115cf402f4e9574c3df4129e80d74fb137638eebd64498d466f"
+      "bytes": 22795,
+      "sha256": "5d2fd7fec04c939493be49681194c64bc70250ed5606713341c32a1f8d9834da"
     },
     {
       "path": "constraints-models.txt",
@@ -52,33 +52,28 @@
     },
     {
       "path": "docs/INPUTS.md",
-      "bytes": 3115,
-      "sha256": "95967030748c0b103a161000deabbb05b9b466b550f33a56914f93fb5bb58419"
+      "bytes": 3176,
+      "sha256": "e73bb5e470f9f7ed9b2316615d5335addc37519a66a4eb88168d86d6c7d692ba"
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
-      "bytes": 1875,
-      "sha256": "39eb2c9dca411f54ce78f8c13cfe4033a0a99c7379e1507de00262052c4e78fa"
+      "bytes": 1301,
+      "sha256": "efa7130bb31eeaaf8407ded3ad262a8504f42513b3defb43c7a17f6d6c4bfb51"
     },
     {
       "path": "docs/MODELS.md",
-      "bytes": 2190,
-      "sha256": "83c03a875a6b14a999caf9b9eabb37c090ac821d5a086e96804cc8a6b792cc86"
+      "bytes": 2249,
+      "sha256": "5817919e1c37b29a51e3ea57d532f69a25d2e2f38c5385d35cd4a9b337073ee4"
     },
     {
       "path": "docs/OPTIONS.md",
-      "bytes": 2542,
-      "sha256": "89fad2e6dd2c444f1af60278401bc0342f763504d1f4d712a9f180530228feab"
+      "bytes": 2605,
+      "sha256": "48d72f3022c296d72e4d05fd0b83f6fab1dad5a1e5364e5178958b1dd23efeb0"
     },
     {
-      "path": "docs/figures/SF7B.tsv",
-      "bytes": 2163,
-      "sha256": "770329611539c2bcfa18616bf18db042ccecc3c33e62f3dd47f1e6eedc62b1c8"
-    },
-    {
-      "path": "docs/figures/binary-calls.png",
-      "bytes": 49442,
-      "sha256": "3e9083da5f24a55d862d5d6f44157e567a8c95f0435045177df3730f2fed9e6c"
+      "path": "docs/figures/controls.svg",
+      "bytes": 352,
+      "sha256": "77e6afe3f1106c59ae0942df3a928d56ff4457968c45da517c70862314156e74"
     },
     {
       "path": "docs/figures/figure-1.png",
@@ -96,24 +91,29 @@
       "sha256": "664ab8fc913ad76a0b744df6666af5233c5fc67886bffc19ceade07a96290c51"
     },
     {
-      "path": "docs/figures/multi-calls.png",
-      "bytes": 99589,
-      "sha256": "7f21a84eee60be46b2e36115b9781590ce8f270736e472def284ae55c19e24cf"
+      "path": "docs/figures/nanoremix.svg",
+      "bytes": 2366,
+      "sha256": "3309bb3c118fa0bf6b860f3f1e4bcc370b494312cb778f4b22ba9c2abafa77e4"
     },
     {
-      "path": "docs/figures/task-comparison.png",
-      "bytes": 110341,
-      "sha256": "75be91f5bd2475b24546e8d9e89c52c6d441bf4c6366d8166fa3fc9a295deb18"
+      "path": "docs/figures/pore.svg",
+      "bytes": 334,
+      "sha256": "2241668424897c8774493405b0b8c7e55b27d438811cf11ade83045856075df8"
+    },
+    {
+      "path": "docs/figures/signal.svg",
+      "bytes": 281,
+      "sha256": "5f77b08f40a11b2732f19ee8006b6ed19a76f57ac332265619d098f6ed1df214"
     },
     {
       "path": "docs/guide_20261104/PREPROCESSING.md",
-      "bytes": 8538,
-      "sha256": "bdef57cb880ebba1151119e4ca6ddd16cf75cc4544c2d1f97d2914eb809cd60b"
+      "bytes": 8602,
+      "sha256": "30392a34f60d59d7088731fb18c27a60a329ed123424a97b3cbc57558021310d"
     },
     {
       "path": "docs/guide_20261104/examples/README.md",
-      "bytes": 1243,
-      "sha256": "2bf0c37a38c2cfb85d9e4c3ccf8abae2cae725785c1f8318ce5a8e6f8bac0d3b"
+      "bytes": 1490,
+      "sha256": "6e822e7b30ca56486f2a7c071732dce59e437e6dff48e4481803fb36e1384c3d"
     },
     {
       "path": "docs/guide_20261104/examples/RNA002_both_probabilities.csv",

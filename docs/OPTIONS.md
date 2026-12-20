@@ -1,4 +1,4 @@
-# Common CLI options
+# <img src="figures/controls.svg" width="24" height="24" alt=""> Common CLI options
 
 Use `nanoremix catalog --chemistry RNA004` or `nanoremix catalog --chemistry RNA002` to check supported labels. For the complete option list, run `nanoremix predict --help` or add `--help` to any other command.
 

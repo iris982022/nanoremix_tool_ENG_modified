@@ -1,4 +1,4 @@
-# Pretrained models
+# <img src="figures/pore.svg" width="24" height="24" alt=""> Pretrained models
 
 NanoRemix v0.3.1 uses the [v0.3.0 weights](https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0). Choose the package for the input you have.
 

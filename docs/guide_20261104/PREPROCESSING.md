@@ -1,4 +1,4 @@
-# RNA002 and RNA004 preprocessing commands
+# <img src="../figures/signal.svg" width="24" height="24" alt=""> RNA002 and RNA004 preprocessing commands
 
 Replace `/path/to/` placeholders with local paths. Use the reference that matches your samples. Run Guppy, Tombo, Dorado, Remora and NanoRemix in their compatible environments.
 

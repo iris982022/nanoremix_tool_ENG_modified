@@ -1,4 +1,4 @@
-# Input formats
+# <img src="figures/signal.svg" width="24" height="24" alt=""> Input formats
 
 Use a CSV or TSV with a header and a single chemistry. Each row describes **one candidate position on one read**. Prediction tables can be gzip-compressed. If the table has neither a `chemistry` column nor `9mer_final`, set `--chemistry RNA002` or `--chemistry RNA004`.
 
