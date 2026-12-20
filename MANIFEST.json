@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 15818,
-      "sha256": "4e34a54a49975e325adfec01b470d278b7f66554427260b546d67da193fe163c"
+      "bytes": 15705,
+      "sha256": "8a8ade49e1f2ad65e22a15c887784a28b567c14809fb9a15d105b0a18b07c97b"
     },
     {
       "path": "SECURITY.md",
@@ -92,8 +92,8 @@
     },
     {
       "path": "docs/figures/nanoremix.svg",
-      "bytes": 2366,
-      "sha256": "3309bb3c118fa0bf6b860f3f1e4bcc370b494312cb778f4b22ba9c2abafa77e4"
+      "bytes": 523,
+      "sha256": "ef5eb26ead804471641554173a30467c2e5c288aa4bcd9cfff8a85d68bc14af3"
     },
     {
       "path": "docs/figures/pore.svg",

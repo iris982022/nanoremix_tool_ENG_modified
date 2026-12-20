@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/figures/nanoremix.svg" width="960" alt="NanoRemix · RNA modification detection from nanopore direct RNA reads. Illustrative signal, read calls and site fraction."></h1>
+<h1 align="center"><img src="docs/figures/nanoremix.svg" width="300" alt="NanoRemix"></h1>
 
 <div align="center">
 
