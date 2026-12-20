@@ -113,7 +113,7 @@ Use `'.[models,second]'` when you also compute sequence probabilities from 81 nt
 | Multi | [RNA002 Multi](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_RNA002_Multi_20261104.zip) | [RNA004 Multi](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_RNA004_Multi_20261104.zip) |
 | Sequence inference | [Shared SecondGen](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_SecondGen_20261104.zip) | Same shared ZIP |
 
-Extract the selected ZIP files at the repository root. They populate `models/` and contain the same `models/SHA256.json` index. To check the RNA004 Binary S2 assets used in the homepage example, run:
+Extract the selected ZIP files at the repository root. They populate `models/` and contain the same `models/SHA256.json` index. To check the RNA004 Binary S2 assets used in the [feature examples](#53-rna004-feature-examples), run the following check.
 
 ```bash
 nanoremix doctor --model-root models --model-checksums models/SHA256.json \
@@ -159,6 +159,42 @@ nanoremix predict --input prepared004_with81.csv --output results/rna004_fusion 
 
 To use a separate table of second-generation probabilities, replace `--sequence-column sequence81` with `--second-probabilities second.tsv --join-on record_key`. To perform a trial inference with either command, replace `predict` with `validate` and omit `--output`. For a small trial, point `--input` at a representative subset of already prepared candidate rows. Use a fresh output directory for each prediction.
 
+### 5.3 RNA004 feature examples
+
+The three commands below use the same [artificial feature table](docs/guide_20261104/examples/RNA004_prepared_with81.csv). Install the dependencies and extract the [model packages](#4-install-and-check-the-weights) for the selected route. Use `--trust-model-files` only with [verified assets](SECURITY.md).
+
+**Binary classification.** With RNA004 Binary, score A against m6A and inspect `thirdgen/s2/predictions.tsv` in the output directory.
+
+```bash
+nanoremix predict --input docs/guide_20261104/examples/RNA004_prepared_with81.csv \
+  --chemistry RNA004 --task binary --mods m6A --mode thirdgen --strategy s2 \
+  --model-root models --model-checksums models/SHA256.json --trust-model-files \
+  --output results/rna004_binary
+```
+
+**Multi-class comparison.** With RNA004 Multi, compare A, m6A and m1A. Match rows by `record_key` across `thirdgen/s1/` and `thirdgen/s2/`.
+
+```bash
+nanoremix predict --input docs/guide_20261104/examples/RNA004_prepared_with81.csv \
+  --chemistry RNA004 --task multi --targets A,m6A,m1A \
+  --mode thirdgen --strategy both \
+  --model-root models --model-checksums models/SHA256.json --trust-model-files \
+  --output results/rna004_multi
+```
+
+**Signal and sequence fusion.** With RNA004 Multi and SecondGen, fuse the two sources using the centered `sequence81` column. The `evidence_source` field in `fused/s2/predictions.tsv` identifies which branches contributed.
+
+```bash
+python -m pip install -e '.[models,second]' -c constraints-models.txt
+nanoremix predict --input docs/guide_20261104/examples/RNA004_prepared_with81.csv \
+  --chemistry RNA004 --task multi --mods all --strategy s2 \
+  --mode fused --sequence-column sequence81 \
+  --model-root models --model-checksums models/SHA256.json --trust-model-files \
+  --output results/rna004_fusion
+```
+
+For sequence alone, change the mode to `--mode secondgen`, choose a new output directory and inspect `secondgen/none/predictions.tsv`.
+
 <a id="interpret-the-output"></a>
 
 ## 6. Interpret the output
@@ -176,7 +212,7 @@ Optionally supply a `--truth-column` for evaluation counts and metrics in the ru
 
 The CLI scores each read at a candidate position. Define the site rule separately for each modification and chemistry. Use the same class list, evidence source and strategy across samples.
 
-**Try a read filter.** This repeats the [quick start](README.md#quick-start) with a minimum confidence of 0.85 and saves only accepted modified calls.
+**Try a read filter.** This repeats the [quick start](README.md#4-quick-start) with a minimum confidence of 0.85 and saves only accepted modified calls.
 
 ```bash
 nanoremix predict --input examples/minimal_binary_probabilities.csv \
