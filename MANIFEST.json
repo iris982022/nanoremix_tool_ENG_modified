@@ -17,8 +17,8 @@
     },
     {
       "path": "DISTRIBUTION.json",
-      "bytes": 1248,
-      "sha256": "7e81a4a77f2f5e743fafcf0bfb25b3371f0c20876295cf50627639567063f34e"
+      "bytes": 1291,
+      "sha256": "4788ac4fad548a72c4a3d716a4ed209928191da5054c52550b4ee8dcc3456407"
     },
     {
       "path": "LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 19755,
-      "sha256": "fcb27c590f238f716375f196a4eaac9da9d3cc373202c2a851c563b761d3b389"
+      "bytes": 19725,
+      "sha256": "c116a15c3f386960699fc35ce73886e37561121619285b04cecdced264bf7249"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 27014,
-      "sha256": "fd1fd740aad5d9dacd6bd7f2e01de30ec16241088226aa4cc240e8833a58cfb3"
+      "bytes": 25573,
+      "sha256": "031dc9aa63f5f115cf402f4e9574c3df4129e80d74fb137638eebd64498d466f"
     },
     {
       "path": "constraints-models.txt",
@@ -52,8 +52,8 @@
     },
     {
       "path": "docs/INPUTS.md",
-      "bytes": 7394,
-      "sha256": "8996d1f0cba82ac6d30868d51c91c4e5211a6d4b9830ddee42b330288534c51e"
+      "bytes": 3115,
+      "sha256": "95967030748c0b103a161000deabbb05b9b466b550f33a56914f93fb5bb58419"
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
@@ -62,13 +62,13 @@
     },
     {
       "path": "docs/MODELS.md",
-      "bytes": 10233,
-      "sha256": "a33925fa868c88fce3f3de67482c7ad0de4caa0358a1445415b89ab9d9b17010"
+      "bytes": 2190,
+      "sha256": "83c03a875a6b14a999caf9b9eabb37c090ac821d5a086e96804cc8a6b792cc86"
     },
     {
       "path": "docs/OPTIONS.md",
-      "bytes": 10030,
-      "sha256": "717c3a78ee454601c05b8de4ae9ca9331b97c6c0eb21b35303980cf1d9eecb8c"
+      "bytes": 2542,
+      "sha256": "89fad2e6dd2c444f1af60278401bc0342f763504d1f4d712a9f180530228feab"
     },
     {
       "path": "docs/figures/SF7B.tsv",
@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/guide_20261104/examples/README.md",
-      "bytes": 1245,
-      "sha256": "37d49aabd49a7105f1c3c0b2f601cfd997b40c3feca906c45d6d4e9ef139d558"
+      "bytes": 1243,
+      "sha256": "2bf0c37a38c2cfb85d9e4c3ccf8abae2cae725785c1f8318ce5a8e6f8bac0d3b"
     },
     {
       "path": "docs/guide_20261104/examples/RNA002_both_probabilities.csv",

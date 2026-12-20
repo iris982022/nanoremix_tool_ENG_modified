@@ -11,7 +11,7 @@
   "historical_paper_analysis_archive_included": false,
   "public_license_status": "pending rights-holder confirmation",
   "web_upload_stores_archive_without_extracting": true,
-  "compact_package_note": "English README, complete user guide, CLI reference, and preprocessing commands. The five route-specific model ZIPs are distributed as Release assets.",
+  "compact_package_note": "English README, user guide, quick references for models, input formats and common CLI options, and preprocessing commands. The five route-specific model ZIPs are distributed as Release assets.",
   "source_archive": "NanoRemix_GitHub_source.zip",
   "documentation_update": "The README covers the model framework, RNA002 and RNA004 preprocessing, parameter selection, Binary and Multi prediction on matching inputs, and a read-to-site calculation. The source ZIP includes all homepage images.",
   "model_release": "https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0"

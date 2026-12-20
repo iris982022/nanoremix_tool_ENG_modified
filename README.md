@@ -36,7 +36,7 @@ For I, f5C, Ψ and m1Ψ in the figure, use `Inosine`, `FormylC`, `pseudoU` and `
 
 **Input.** The pore on the left senses the 5-mer (RNA002) or 9-mer (RNA004) shown in the middle. As the strand advances, the target occupies a different position in each overlapping window. The four panels on the right show the mean, median and standard deviation of the current, plus the dwell length for each window. Five overlapping 5-mers give **9 nt of context and 20 values**. Nine overlapping 9-mers give **17 nt and 36 values**.
 
-**Prediction.** S1 scores each window separately and combines the scores. S2 scores all windows and their flanking bases together. Both strategies support Binary and Multi. [How the features are encoded](docs/MODELS.md#binary-strategies-and-sf7)
+**Prediction.** S1 scores each window separately and combines the scores. S2 scores all windows and their flanking bases together. Both strategies support Binary and Multi. [Choose model weights](docs/MODELS.md)
 
 **Output.** In `predictions.tsv`, an accepted row (`status=ok`) contains a probability for each competing label, the winning `predicted_label` and its `confidence`. For example, if `prob_m6A=0.90` and `prob_A=0.10` in a Binary run, the call is `m6A` with confidence `0.90` on that read.
 
@@ -169,7 +169,7 @@ nanoremix prepare --input run004/step6.csv \
 | [RNA002 CSV](docs/guide_20261104/examples/RNA002_prepared_with81.csv) | 9 nt, center at base 5 | 1–5 | `mean_output5` … `length_output5` |
 | [RNA004 CSV](docs/guide_20261104/examples/RNA004_prepared_with81.csv) | 17 nt, center at base 9 | 1–9 | `mean_output9` … `length_output9` |
 
-For site analysis, keep `sample_id`, `read_id`, `reference_name`, `pos` and `strand` with each candidate. For RNA002, [join the coordinate file by `id`](docs/guide_20261104/PREPROCESSING.md#2-rna002-reference-coordinates-for-fusion). For positive-strand RNA004 Step6, use `ref_name` and the zero-based center `ref_start + 4`. Use a unique `record_key` when joining observations. [Full input format](docs/INPUTS.md#prepared-feature-input)
+For site analysis, keep `sample_id`, `read_id`, `reference_name`, `pos` and `strand` with each candidate. For RNA002, [join the coordinate file by `id`](docs/guide_20261104/PREPROCESSING.md#2-rna002-reference-coordinates-for-fusion). For positive-strand RNA004 Step6, use `ref_name` and the zero-based center `ref_start + 4`. Use a unique `record_key` when joining observations. [Input columns and examples](docs/INPUTS.md#prepared-feature-input)
 
 ### 4.3 Parameter selection
 
@@ -191,11 +191,11 @@ With `--mods`, `--canonical matching` adds the corresponding unmodified bases. `
 | Parameter | Choices | How to choose |
 | --- | :---: | --- |
 | `--chemistry` | 3 | `RNA002` or `RNA004` selects the kit. `auto` (default) uses the chemistry column or context length. |
-| `--input-kind` | 2 | `features` (default) runs the signal model with weights. `probabilities` reads [precomputed scores](docs/INPUTS.md#precomputed-third-generation-probabilities). |
+| `--input-kind` | 2 | `features` (default) runs the signal model with weights. `probabilities` reads [precomputed scores](docs/INPUTS.md#precomputed-probabilities). |
 | `--mode` | 4 | `thirdgen` uses signal, `secondgen` uses sequence, `fused` combines them, and `both` writes signal and fused results separately. |
 | `--strategy` | 3 | `s1` combines individual window scores. `s2` (default) scores windows jointly. `both` writes separate S1 and S2 tables. |
 
-For Multi with precomputed scores, keep the [full probability vector](docs/INPUTS.md#precomputed-third-generation-probabilities) even when you select a subset. For sequence evidence, supply an aligned 81 nt window with the sequence model or [all 15 sequence probabilities](docs/INPUTS.md#second-generation-input). As a shortcut, replace `--mode` with `--data-type synthetic` for signal only or `--data-type biological` for fusion. [Examples for each mode](USER_GUIDE.md#compare-modes)
+For Multi with precomputed scores, keep the [full probability vector](docs/INPUTS.md#precomputed-probabilities) even when you select a subset. For sequence evidence, supply an aligned 81 nt window with the sequence model or [all 15 sequence probabilities](docs/INPUTS.md#sequence-input). As a shortcut, replace `--mode` with `--data-type synthetic` for signal only or `--data-type biological` for fusion. [Examples for each mode](USER_GUIDE.md#compare-modes)
 
 **Filter the calls.** Confidence depends on the candidates you keep. In the [RNA004 probability example](docs/guide_20261104/examples/RNA004_both_probabilities.csv), excluding Am raises the S2 confidence for m6A on `read-0` from 0.689 to 0.697 because NanoRemix rescales the remaining probabilities.
 
@@ -205,7 +205,7 @@ For Multi with precomputed scores, keep the [full probability vector](docs/INPUT
 | `--min-selected-mass` | `0` | Set the minimum fraction of the original family probability that a subset must retain before rescaling. |
 | `--output-filter` | `all` | `all` exports every row, `retained` keeps accepted calls, and `modified` keeps only accepted modifications. The audit always includes every row. |
 
-Both thresholds range from 0 to 1. [All parameters and defaults](docs/OPTIONS.md#predict-and-validate)
+Both thresholds range from 0 to 1. [Common options](docs/OPTIONS.md#predict-and-validate) · Run `nanoremix predict --help` for the full list.
 
 <a id="7-run-the-trained-models"></a>
 
@@ -329,4 +329,4 @@ For `site-0` the two strategies share one accepted read and the m6A score is **0
 
 ---
 
-[Site filtering and the S1 × S2 score in Figure 1](USER_GUIDE.md#site-level-analysis) · [User guide](USER_GUIDE.md) · [Pretrained models](https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0) · [CLI reference](docs/OPTIONS.md) · [Limitations](docs/KNOWN_LIMITATIONS.md) · [License](LICENSE)
+[Site filtering and the S1 × S2 score in Figure 1](USER_GUIDE.md#site-level-analysis) · [User guide](USER_GUIDE.md) · [Pretrained models](https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0) · [CLI options](docs/OPTIONS.md) · [Limitations](docs/KNOWN_LIMITATIONS.md) · [License](LICENSE)

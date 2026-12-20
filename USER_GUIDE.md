@@ -8,7 +8,7 @@ This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 wei
 4. [Install and check the weights](#4-install-and-check-the-weights)
 5. [Run predictions](#run-predictions) · [Compare modes](#compare-modes) · [RNA002 worked example](#55-run-an-rna002-example-from-step4)
 6. [Interpret the output](#interpret-the-output) · [Site filtering and aggregation](#site-level-analysis)
-7. [CLI parameters and fusion calculations](#7-cli-parameters-and-fusion-calculations)
+7. [Quick references](#7-quick-references)
 
 <a id="model-coverage"></a>
 
@@ -93,7 +93,7 @@ The signal values follow the released models' feature and normalization definiti
 
 - With `--input-kind probabilities`, Binary needs one probability field per requested strategy and pair, such as `s2_prob_m6A`. Multi needs the complete chemistry-native axis for each requested strategy, 18 classes for RNA002 or 16 for RNA004. Probabilities are finite in [0,1]. Multi rows sum to 1 within an absolute tolerance of `1e-6`.
 - For on-the-fly sequence inference, use `--sequence-column sequence81` or a FASTA with explicit identifiers and coordinates. The sequence must have 40 nucleotides on each side, a matching central base and a central 9/17 nt region consistent with the prepared context.
-- For precomputed sequence evidence, supply all 15 `second_prob_<label>` columns inline or use `--second-probabilities second.tsv --join-on record_key`. The independent table needs unique, nonempty identity keys. Use the same candidate definition and reference orientation for both sources. [Exact column names and FASTA rules](docs/INPUTS.md)
+- For precomputed sequence evidence, supply all 15 `second_prob_<label>` columns inline or use `--second-probabilities second.tsv --join-on record_key`. The independent table needs unique, nonempty identity keys. Use the same candidate definition and reference orientation for both sources. [Sequence input requirements](docs/INPUTS.md#sequence-input)
 
 ## 4. Install and check the weights
 
@@ -149,7 +149,7 @@ nanoremix doctor --model-root models --model-checksums models/SHA256.json \
   --data-type synthetic --strict
 ```
 
-For `doctor`, `synthetic` scopes the inventory to third-generation assets. To check fusion with precomputed second-generation probabilities, choose `--data-type biological --second-source probabilities`. For a biological prediction using the signal branch alone, set `--mode thirdgen` on `predict`. [Model layout and compatibility](docs/MODELS.md)
+For `doctor`, `synthetic` scopes the inventory to third-generation assets. To check fusion with precomputed second-generation probabilities, choose `--data-type biological --second-source probabilities`. For a biological prediction using the signal branch alone, set `--mode thirdgen` on `predict`. [Model selection and setup](docs/MODELS.md)
 
 <a id="run-predictions"></a>
 
@@ -286,7 +286,7 @@ cat results/step4-multi/thirdgen/s2/selection_audit.tsv
 3. Read `predictions.tsv` in the same route folder. `predicted_label` is the accepted call, `prob_<label>` is conditional on the selected classes within the candidate's family, and `evidence_source` identifies the branch or fusion evidence. Rejected rows can retain a `candidate_label` with an empty accepted label.
 4. Compare matched routes on `record_key` with a common strategy and label scope. S1/S2 output appears in separate folders. Pure second-generation output is written once under `secondgen/none/`. For site-level summaries, group accepted read-level observations using explicit sample and candidate coordinates and report the coverage and denominator used.
 
-Optionally supply a `--truth-column` for evaluation counts and metrics in the run manifest. The packaged artificial examples check formats and command execution. Biological accuracy and across-tool comparisons require independent evaluation data. [Output and evaluation options](docs/OPTIONS.md)
+Optionally supply a `--truth-column` for evaluation counts and metrics in the run manifest. The packaged artificial examples check formats and command execution. Biological accuracy and across-tool comparisons require independent evaluation data. [Output filters](docs/OPTIONS.md#filter-and-export)
 
 <a id="site-level-analysis"></a>
 
@@ -343,28 +343,15 @@ When you restrict a Multi analysis to a few labels, `--min-selected-mass` checks
 
 **Reproduce the site score in Figure 1.** With `--strategy both`, match the same accepted observations across S1 and S2 using `record_key`. For each site, average the per-read probabilities for each class separately within each strategy. Take the geometric mean of the two averages for each class and divide by the sum of these geometric means across the family. If there are no matched reads or that sum is zero, leave the site unscored. This downstream score differs from the fraction of reads assigned a label. The CLI saves the two input tables separately.
 
-## 7. CLI parameters and fusion calculations
+<a id="7-cli-parameters-and-fusion-calculations"></a>
 
-To inspect the installed version, run the commands below. The [repository reference index](https://github.com/iris982022/nanoremix_tool_ENG_modified/tree/main/docs/guide_20261104) also contains saved help and catalog files.
+## 7. Quick references
 
-```bash
-nanoremix predict --help
-nanoremix catalog
-mkdir -p results
-nanoremix catalog > results/catalog.json
-for cmd in predict validate catalog doctor prepare
-do
-  nanoremix "$cmd" --help
-done > results/CLI_help.txt
-```
+- [Choose and verify model packages](docs/MODELS.md)
+- [Check signal and sequence input columns](docs/INPUTS.md)
+- [Choose candidate labels, evidence and filters](docs/OPTIONS.md)
+- [Browse example tables](docs/guide_20261104/examples/README.md)
 
-- [Full CLI reference](docs/OPTIONS.md) covers global flags, input/output controls, preprocessing, model checks, fusion, filtering and all runtime options.
-- [Input contract](docs/INPUTS.md) documents FASTA coordinates, probability axes, identity matching and invalid-row behavior.
-- [Example tables](docs/guide_20261104/examples/README.md) include artificial features, probabilities and input conversions.
-- [Model assets](docs/MODELS.md) documents the model layout, hash index, dependency versions and scope of preflight checks.
-
-Binary fusion applies a weighted sum of second- and third-generation log-odds, adds the fixed Binary bias, then applies the sigmoid. With both weights set to 1 and zero bias, probabilities of 0.8 and 0.6 combine to approximately 0.857. Multi conditions on the selected reference family and multiplies the weighted probabilities of classes shared by the two branches. The default `extended` mode retains the third-generation mass for classes unique to that branch. `common` restricts selection to classes supported by both. The internal Multi model weights and temperatures are defined by the released manifests.
-
-[Frozen Multi parameters](docs/guide_20261104/frozen_multi_fusion.json) · [Weight hashes](docs/guide_20261104/model_path_mapping.tsv) · [Source provenance](docs/guide_20261104/provenance.json)
+Run `nanoremix predict --help` for all prediction options and `nanoremix catalog` for supported labels.
 
 [Source notice](NOTICE.md) · [License status](LICENSE)

@@ -13,4 +13,4 @@ These fixtures illustrate formats and exercise inference paths. They contain art
 | `RNA004_step6_negative_limitation.csv` | Negative-strand fixture for testing the legacy converter's rejection |
 | `contexts.fa` | Reference sequences matching the example identities and zero-based centers |
 
-[Input contracts](../../INPUTS.md) · [Prediction examples](../../../USER_GUIDE.md#run-predictions)
+[Input formats](../../INPUTS.md) · [Prediction examples](../../../USER_GUIDE.md#run-predictions)
