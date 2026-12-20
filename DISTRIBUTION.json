@@ -4,8 +4,8 @@
   "packaging_date": "20261105",
   "source_repository": "https://github.com/iris982022/nanoremix_tool_ENG_modified",
   "source_repository_state_at_packaging": "Independent English-language distribution of NanoRemix v0.3.1, using the original v0.3.0 model assets.",
-  "project_file_count": 101,
-  "source_zip_contains_project_files": 101,
+  "project_file_count": 102,
+  "source_zip_contains_project_files": 102,
   "pretrained_weights_included": false,
   "model_assets_distributed_as_five_separate_release_zip_files": true,
   "historical_paper_analysis_archive_included": false,
@@ -13,6 +13,6 @@
   "web_upload_stores_archive_without_extracting": true,
   "compact_package_note": "English README, user guide, quick references for models, input formats and common CLI options, and preprocessing commands. The five route-specific model ZIPs are distributed as Release assets.",
   "source_archive": "NanoRemix_GitHub_source.zip",
-  "documentation_update": "The README illustrates modification coverage, overlapping signal windows and the effect of read filtering on site fractions. The user guide includes worked examples.",
+  "documentation_update": "The README shows the model overview, overall workflow and modification coverage separately. The quick start summarizes preprocessing by kit and links to the full commands.",
   "model_release": "https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0"
 }

@@ -5,13 +5,25 @@
 
 # 1 · Model framework
 
-NanoRemix scores RNA modifications at **one candidate position on one read** from Oxford Nanopore direct RNA sequencing. The signal model follows a nucleotide through overlapping pore windows. An optional sequence model adds evidence from an 81 nt window centered on the same base.
+## 1.1 Model overview
+
+NanoRemix scores RNA modifications at **one candidate position on one read** from Oxford Nanopore direct RNA sequencing. Binary classification tests a modification against its unmodified base. Multi-class classification compares several forms of the same base.
 
 <p align="center">
-  <img src="docs/figures/figure-1.png" width="940" alt="NanoRemix framework with signal and sequence models, per-read predictions and downstream site analysis.">
+  <img src="docs/figures/model-overview.png" width="680" alt="NanoRemix signal and sequence models surrounded by training data and synthetic and biological test sets.">
 </p>
 
-The lower left panel follows one nucleotide through nine overlapping RNA004 windows. The panels on the right show how NanoRemix combines signal and sequence evidence for each read and how to summarize those reads at a site. [View full size ↗](docs/figures/figure-1.png)
+The outer ring groups the datasets used for training (blue) and testing on synthetic (orange) and biological (green) samples. The center shows the signal and sequence models and the two signal strategies, S1 and S2.
+
+<br>
+
+## 1.2 Overall workflow
+
+<p align="center">
+  <img src="docs/figures/overall-workflow.png" width="960" alt="Signal and sequence classifiers, overlapping RNA004 pore windows, per-read fusion and downstream site scoring.">
+</p>
+
+The signal model follows the same nucleotide through overlapping pore windows. An optional sequence model uses an 81 nt window centered on that base. The right panels show how to combine evidence for each read and summarize accepted reads at a site. [View workflow at full size ↗](docs/figures/overall-workflow.png)
 
 <br>
 
@@ -19,13 +31,13 @@ The lower left panel follows one nucleotide through nine overlapping RNA004 wind
 
 # 2 · Modification coverage
 
-The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** across A, C, G and U. They share 11 modifications. RNA002 supports three additional modifications and RNA004 supports one.
+The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** across A, C, G and U. The tags `002` and `004` identify the kits that support each modification.
 
 <p align="center">
-  <img src="docs/figures/modification-coverage.png" width="900" alt="Both kits support m6A, m1A, Am, m5C, hm5C, ac4C, o8G, pseudoU, m1psi, m5U and Um. Only RNA002 supports Inosine, FormylC and m7G. Only RNA004 supports Gm.">
+  <img src="docs/figures/modification-coverage.png" width="806" alt="A, C, G and U structures and modifications by kit. RNA002 and RNA004 share 11 modifications. Inosine, f5C and m7G are specific to RNA002, and Gm is specific to RNA004.">
 </p>
 
-**CLI labels**　 I → `Inosine`　 ·　 f5C → `FormylC`　 ·　 Ψ → `pseudoU`　 ·　 m1Ψ → `m1psi`
+**CLI labels**　Inos → `Inosine`　·　f5C → `FormylC`　·　pseU → `pseudoU`　·　m1Ψ → `m1psi`
 
 [View labels by base and kit →](USER_GUIDE.md#model-coverage)
 
@@ -52,6 +64,8 @@ For each 5-mer (RNA002) or 9-mer (RNA004), NanoRemix uses four signal features. 
 <a id="4-quick-start"></a>
 
 # 4 · Quick start
+
+**[4.1 Install](#41-install-and-check-the-environment)**　→　**[4.2 Prepare inputs](#42-prepare-model-inputs)**　→　**[4.3 Select parameters](#43-parameter-selection)**
 
 ## 4.1 Install and check the environment
 
@@ -109,53 +123,18 @@ Check for `"preflight_passed": true` for each task. Here `synthetic` limits `doc
 
 ## 4.2 Prepare model inputs
 
-Choose the workflow for your kit. The numbers below follow the operations in the example commands. **Step4** and **Step6** name the feature tables that `nanoremix prepare` accepts. Already have a [prepared table](#prepared-table)? Go to [parameter selection](#43-parameter-selection).
+Start with the table for your kit. If you already have a Step4 or Step6 file, [convert it to model input](#prepared-table). For a prepared CSV or TSV, [select parameters](#43-parameter-selection).
 
 <a id="rna002--fast5--step4-tsv"></a>
 
 ### 4.2.1 RNA002 · FAST5 → Step4 TSV
 
-| Step | Recommended tool | Result |
+| Step | Recommended tool | Output |
 | :---: | --- | --- |
 | 1 | **Guppy** with `--fast5_out` | Basecalled FAST5 files |
 | 2 | **ont-fast5-api** · `multi_to_single_fast5` | One FAST5 file per read |
 | 3 | **Tombo** with **GraphMap** | Signal aligned to the matching transcriptome |
-| 4 | `extract_tombo_step4.py` | **Step4** TSV with 5-mer features and a separate coordinate file |
-
-<details open>
-<summary><strong>RNA002 commands for steps 1–4</strong></summary>
-
-Use a fresh run directory and set the paths for your sample and [upstream tools](docs/guide_20261104/PREPROCESSING.md#1-rna002-fast5-to-step4). The example uses a FLO-MIN106 flow cell and a CUDA device.
-
-```bash
-(
-  set -euo pipefail
-  tools002=upstream_reference/RNA002/python
-  py002=/path/to/feature-env/bin/python
-  mkdir run002
-  mkdir run002/guppy run002/single
-  guppy_basecaller -i /path/to/fast5 -s run002/guppy \
-    --flowcell FLO-MIN106 --kit SQK-RNA002 --recursive --fast5_out --device cuda:0
-  multi_to_single_fast5 -i run002/guppy/workspace -s run002/single -t 8 --recursive
-  cp /path/to/transcriptome.fa run002/reference.fa
-  tombo resquiggle run002/single run002/reference.fa \
-    --basecall-group Basecall_1D_000 --basecall-subgroups BaseCalled_template \
-    --graphmap-executable "$(command -v graphmap)" --include-event-stdev \
-    --failed-reads-filename run002/failed.tsv --processes 8 --align-processes 8
-  "$py002" "$tools002/validate_tombo_fast5.py" --fast5-dir run002/single \
-    --sample-size 2000 --min-ready 10 --min-ready-fraction 0.01
-  find run002/single -name '*.fast5' -type f | LC_ALL=C sort > run002/fast5.list
-  "$py002" "$tools002/extract_tombo_step4.py" --fast5-list run002/fast5.list \
-    --output-prefix run002/sample.step4 --workers 8 --clip 10 --rna
-)
-```
-
-</details>
-
-```bash
-nanoremix prepare --input run002/sample.step4.feature.tsv \
-  --chemistry RNA002 --format step4 --output prepared002.csv
-```
+| **4** | `extract_tombo_step4.py` | **Step4 TSV** with 5-mer features and a separate coordinate file |
 
 <br>
 
@@ -163,59 +142,41 @@ nanoremix prepare --input run002/sample.step4.feature.tsv \
 
 ### 4.2.2 RNA004 · POD5 → Step6 CSV
 
-| Step | Recommended tool | Result |
+| Step | Recommended tool | Output |
 | :---: | --- | --- |
 | 1 | **Dorado** · `basecaller --emit-moves` | Basecalled BAM with move tables |
 | 2 | **Dorado** · `aligner` | Reads aligned to the matching reference |
-| 3 | **SAMtools** · `view` | Primary mapped alignments with MAPQ ≥ 10 |
+| 3 | **SAMtools** · `view -F 2308 -q 10` | Primary mapped alignments with MAPQ ≥ 10 |
 | 4 | **SAMtools** · `sort` and `index` | Coordinate-sorted BAM and its index |
 | 5 | **Remora** via `feature_extraction_rna004.py` | 9-mer signal features and matching coordinates |
-| 6 | `merge_step6.py` | **Step6** CSV combining features and coordinates |
+| **6** | `merge_step6.py` | **Step6 CSV** with 9-mer features and coordinates |
 
-<details open>
-<summary><strong>RNA004 commands for steps 1–6</strong></summary>
+<br>
 
-Place one split of POD5 files under `pod5/split0/`. Set the paths for your [Dorado model and Remora environment](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6). The regions CSV uses `seqnames,start,end,strand`. Its zero-based, half-open intervals specify **9-mer start positions**. For a center at 100, use `[92,101)`.
+<a id="prepared-table"></a>
+
+<a id="423-prepared-table"></a>
+
+### 4.2.3 Prepare the model table
+
+Run the command for your kit with the path to your feature table. [Full preprocessing commands](docs/guide_20261104/PREPROCESSING.md)
+
+**RNA002** · Step4 TSV → prepared CSV
 
 ```bash
-(
-  set -euo pipefail
-  tools004=upstream_reference/RNA004
-  py004=/path/to/remora-env/bin/python
-  model=/path/to/rna004_130bps_hac@v5.2.0
-  ref=/path/to/reference.fa
-  regions=/path/to/regions.csv
-  mkdir run004
-  mkdir run004/aligned run004/features
-  dorado basecaller --emit-moves --recursive "$model" pod5/split0 > run004/calls.bam
-  dorado aligner "$ref" run004/calls.bam \
-    | samtools view -bh -F 2308 -q 10 - \
-    | samtools sort -o run004/aligned/split0_sorted.bam -
-  samtools index run004/aligned/split0_sorted.bam
-  "$py004" "$tools004/preprocess_pipeline/feature_extraction_rna004.py" \
-    --pod5_dir pod5 --bam run004/aligned --reg "$regions" \
-    --level "$tools004/assets/9mer_levels_v1.txt" --output run004/features \
-    --threads 8 --run-id sample004 --splits 0 --kmer 9 --step 1 --resquiggle True
-  "$py004" "$tools004/preprocess_human_pipeline/merge_step6.py" \
-    --input-dir run004/features --output run004/step6.csv
-)
+nanoremix prepare --input run002/sample.step4.feature.tsv \
+  --chemistry RNA002 --format step4 --output prepared002.csv
 ```
 
-</details>
-
-> [!IMPORTANT]
-> The built-in Step6 converter requires explicit `+` strands and one reference per read. For negative or mixed strands, use a [strand-aware preparation method](docs/KNOWN_LIMITATIONS.md) that preserves sequence and signal orientation.
+**RNA004** · Step6 CSV → prepared CSV
 
 ```bash
 nanoremix prepare --input run004/step6.csv \
   --chemistry RNA004 --format step6 --output prepared004.csv
 ```
 
-<br>
-
-<a id="prepared-table"></a>
-
-### 4.2.3 Prepared table
+> [!IMPORTANT]
+> The Step6 converter requires explicit `+` strands and one reference per read. For negative or mixed strands, use a [strand-aware preparation method](docs/KNOWN_LIMITATIONS.md) that preserves sequence and signal orientation.
 
 Use a CSV or TSV with one row per candidate position on each read. Keep the original signal normalization. Each window has four columns, starting with `mean_output1`, `median_output1`, `std_output1` and `length_output1`.
 
@@ -234,16 +195,19 @@ For site analysis, retain sample, read, reference, position and strand. For RNA0
 
 ### 4.3.1 Select the comparison
 
-Choose `binary` for modified vs unmodified or `multi` for competing forms of one base. With `--mods`, matching unmodified bases are included by default. For an exact Multi comparison, use `--targets` and list every candidate, including any unmodified base.
+**Binary** tests a modification against its unmodified base. **Multi** compares the selected forms of one base.
+
+- `--mods` adds matching unmodified bases by default.
+- `--targets` specifies the exact Multi labels. Include the unmodified base when it is a possible call.
 
 | Task | Arguments | Comparison |
 | --- | --- | --- |
 | **Binary** | `--task binary --mods m6A` | A vs m6A |
-| | `--task binary --mods m6A,m5C` | A vs m6A at A sites, C vs m5C at C sites |
-| | `--task binary --mods all` | All three pairs, including U vs pseudoU. G has no Binary pair. |
+| **Binary** | `--task binary --mods m6A,m5C` | A vs m6A at A sites, C vs m5C at C sites |
+| **Binary** | `--task binary --mods all` | All three pairs, including U vs pseudoU. G has no Binary pair. |
 | **Multi** | `--task multi --mods m6A,m1A` | A, m6A and m1A |
-| | `--task multi --targets m6A,m1A` | Only m6A and m1A. Add `A` to allow an unmodified call. |
-| | `--task multi --mods all` | All supported labels for the center base. At an RNA004 A in signal mode, these are A, m6A, m1A and Am. |
+| **Multi** | `--task multi --targets m6A,m1A` | Only m6A and m1A. Add `A` to allow an unmodified call. |
+| **Multi** | `--task multi --mods all` | All supported labels for the center base. At an RNA004 A in signal mode, these are A, m6A, m1A and Am. |
 
 <a id="②-choose-the-input-and-evidence"></a>
 
@@ -334,11 +298,7 @@ $$
 f_m(s)=\frac{N_m(s)}{N_{\mathrm{accepted}}(s)}
 $$
 
-<p align="center">
-  <img src="docs/figures/read-filter.svg" width="880" alt="At site-001, the m6A call has confidence 0.90 and the A call has confidence 0.80. An illustrative minimum confidence of 0.85 excludes the A call. The m6A fraction changes from 1/2 to 1/1.">
-</p>
-
-**Filtering example.** In the [two-read example](#two-read-example), `--min-confidence 0.85` excludes the A call. The m6A count stays at one, while accepted coverage drops from two reads to one. The cutoff illustrates how filtering changes the denominator.
+In the [two-read example](#two-read-example), one of two accepted reads is called m6A. The fraction is **1/2 = 0.50**.
 
 <a id="63-s1--s2-site-score-figure-1"></a>
 

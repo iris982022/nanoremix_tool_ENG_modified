@@ -25,7 +25,11 @@ def test_release_excludes_author_documents_and_weights(tmp_path):
     assert (package / "docs/KNOWN_LIMITATIONS.md").is_file()
     assert (package / "docs/guide_20261104/PREPROCESSING.md").is_file()
     assert (package / "upstream_reference/RNA004/assets/9mer_levels_v1.txt").is_file()
-    diagrams = {"docs/figures/window-context.svg", "docs/figures/read-filter.svg"}
+    diagrams = {
+        "docs/figures/window-context.svg",
+        "docs/figures/model-overview.png",
+        "docs/figures/overall-workflow.png",
+    }
     packaged = {item["path"] for item in report["files"]}
     assert diagrams <= packaged
     assert report["file_count"] <= 99 + len(diagrams)
