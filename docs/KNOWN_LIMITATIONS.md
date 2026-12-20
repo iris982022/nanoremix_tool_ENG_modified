@@ -1,4 +1,4 @@
-# <img src="figures/controls.svg" width="24" height="24" alt=""> Known limitations
+# <img src="figures/controls.svg" width="38" height="38" align="middle" alt=""> Known limitations
 
 | Topic | Practical constraint |
 | --- | --- |

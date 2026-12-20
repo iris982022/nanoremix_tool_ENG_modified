@@ -1,4 +1,4 @@
-# <img src="docs/figures/pore.svg" width="24" height="24" alt=""> NanoRemix User Guide
+# <img src="docs/figures/pore.svg" width="38" height="38" align="middle" alt=""> NanoRemix User Guide
 
 This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 weights. For a first run, [install the CLI](README.md#4-quick-start) and try the [two-read example](README.md#two-read-example). The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
 
@@ -9,6 +9,8 @@ This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 wei
 5. [Run predictions](#run-predictions) · [Compare modes](#compare-modes) · [RNA002 worked example](#55-run-an-rna002-example-from-step4)
 6. [Interpret the output](#interpret-the-output) · [Site filtering and aggregation](#site-level-analysis)
 7. [Quick references](#7-quick-references)
+
+<br>
 
 <a id="model-coverage"></a>
 
@@ -32,6 +34,8 @@ The four unmodified classes are A, C, G and U. `--mods all` selects all modifica
 | Sequence only (second generation) | `--mode secondgen` | Candidate reference-base identity plus an 81 nt sequence and the shared model, or complete second-generation probabilities |
 
 “Second generation” and “third generation” identify NanoRemix model branches. The sequence branch can use reference or event sequence aligned to the same RNA candidate. Using `--data-type biological --also-thirdgen --also-secondgen` writes fusion and both component outputs. S2 is the default third-generation strategy. Use `--strategy both` to write S1 and S2 separately.
+
+<br>
 
 <a id="preprocess-raw-reads"></a>
 
@@ -75,6 +79,8 @@ nanoremix prepare --input sample004.positive.step6.csv \
 
 The Step6 converter requires explicit `+` strands and a single reference per read. For negative or mixed strands, use a [strand-aware adapter](docs/KNOWN_LIMITATIONS.md). Across splice junctions, use the matching transcript or a verified CIGAR path for sequence context. [Step6 example](docs/guide_20261104/examples/RNA004_step6_positive.csv)
 
+<br>
+
 ## 3. Prepare the input table
 
 Use UTF-8 CSV or TSV with a header. Gzip is supported for prediction tables. Each row is one observation of a candidate center on a particular read. Keep a stable, globally unique `record_key` where possible. Retain `sample_id`, `read_id`, `site_id`, `reference_name`, `pos` and `strand` as needed.
@@ -96,6 +102,8 @@ The signal values follow the released models' feature and normalization definiti
 - With `--input-kind probabilities`, Binary needs one probability field per requested strategy and pair, such as `s2_prob_m6A`. Multi needs the complete chemistry-native axis for each requested strategy, 18 classes for RNA002 or 16 for RNA004. Probabilities are finite in [0,1]. Multi rows sum to 1 within an absolute tolerance of `1e-6`.
 - For on-the-fly sequence inference, use `--sequence-column sequence81` or a FASTA with explicit identifiers and coordinates. The sequence must have 40 nucleotides on each side, a matching central base and a central 9/17 nt region consistent with the prepared context.
 - For precomputed sequence evidence, supply all 15 `second_prob_<label>` columns inline or use `--second-probabilities second.tsv --join-on record_key`. The independent table needs unique, nonempty identity keys. Use the same candidate definition and reference orientation for both sources. [Sequence input requirements](docs/INPUTS.md#sequence-input)
+
+<br>
 
 ## 4. Install and check the weights
 
@@ -152,6 +160,8 @@ nanoremix doctor --model-root models --model-checksums models/SHA256.json \
 ```
 
 For `doctor`, `synthetic` scopes the inventory to third-generation assets. To check fusion with precomputed second-generation probabilities, choose `--data-type biological --second-source probabilities`. For a biological prediction using the signal branch alone, set `--mode thirdgen` on `predict`. [Model selection and setup](docs/MODELS.md)
+
+<br>
 
 <a id="run-predictions"></a>
 
@@ -279,6 +289,8 @@ cat results/step4-multi/thirdgen/s2/selection_audit.tsv
 
 `--keep-features` preserves the Step4 `id` used for the [coordinate join](docs/guide_20261104/PREPROCESSING.md#2-rna002-reference-coordinates-for-fusion). For either kit, check that candidate identifiers and coordinates survive conversion before grouping calls by site.
 
+<br>
+
 <a id="interpret-the-output"></a>
 
 ## 6. Interpret the output
@@ -377,6 +389,8 @@ PY
 For your own data, choose the site keys and probability columns for your selected family. Sites without matched reads are absent. A zero denominator gives `NA`.
 
 </details>
+
+<br>
 
 <a id="7-cli-parameters-and-fusion-calculations"></a>
 

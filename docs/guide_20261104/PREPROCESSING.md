@@ -1,6 +1,8 @@
-# <img src="../figures/signal.svg" width="24" height="24" alt=""> RNA002 and RNA004 preprocessing commands
+# <img src="../figures/signal.svg" width="38" height="38" align="middle" alt=""> RNA002 and RNA004 preprocessing commands
 
 Replace `/path/to/` placeholders with local paths. Use the reference that matches your samples. Run Guppy, Tombo, Dorado, Remora and NanoRemix in their compatible environments.
+
+<br>
 
 ## 1. RNA002 FAST5 to Step4
 
@@ -64,6 +66,8 @@ nanoremix prepare --input /path/to/NEW_RNA002_run/04_step4/sample.step4.feature.
 
 For large inputs, split by complete reads to preserve adjacent events used in candidate construction.
 
+<br>
+
 ## 2. RNA002 reference coordinates for fusion
 
 Join the coordinate sidecar to the candidate's retained middle-row `id`. This example is for a shard that fits in memory. Use the same reference FASTA and record IDs as the resquiggle step.
@@ -109,6 +113,8 @@ nanoremix predict --input /path/to/sample002.prepared_with_coordinates.csv \
   --model-root models --model-checksums models/SHA256.json --trust-model-files \
   --on-invalid mark
 ```
+
+<br>
 
 ## 3. RNA004 POD5 to Step6
 
@@ -158,6 +164,8 @@ samtools index "$TASK004_RUN/aligned/split0_sorted.bam"
 ```
 
 Regions are a CSV with `seqnames,start,end,strand`. The zero-based interval `[start,end)` enumerates 9-mer left starts. For a target center at position `p`, the nine neighboring 9-mer starts used to build one 17 nt context span `[p-8,p+1)` when all nine are within range. Confirm the coordinate convention and candidate coverage for your reference.
+
+<br>
 
 ## 4. Convert Step6 and prepare fusion inputs
 

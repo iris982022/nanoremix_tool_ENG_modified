@@ -1,8 +1,12 @@
-# <img src="figures/signal.svg" width="24" height="24" alt=""> Input formats
+# <img src="figures/signal.svg" width="38" height="38" align="middle" alt=""> Input formats
 
 Use a CSV or TSV with a header and a single chemistry. Each row describes **one candidate position on one read**. Prediction tables can be gzip-compressed. If the table has neither a `chemistry` column nor `9mer_final`, set `--chemistry RNA002` or `--chemistry RNA004`.
 
-## Prepared feature input
+<br>
+
+<a id="prepared-feature-input"></a>
+
+## 1 · Prepared feature input
 
 Use `--input-kind features` with the [signal models](MODELS.md). Supply `9mer_final` as a sequence or as underscore-separated bases. If present, `center_ref_base` must match its center.
 
@@ -15,18 +19,26 @@ Window 1 uses `mean_output1`, `median_output1`, `std_output1` and `length_output
 
 Use [`nanoremix prepare`](../README.md#42-prepare-model-inputs) for RNA002 Step4 or RNA004 Step6 tables. The Step6 converter requires explicit `+` strands and one reference per read. Negative or mixed strands need a [strand-aware preparation method](KNOWN_LIMITATIONS.md).
 
+<br>
+
 <a id="precomputed-third-generation-probabilities"></a>
 
-## Precomputed probabilities
+<a id="precomputed-probabilities"></a>
+
+## 2 · Precomputed probabilities
 
 Use `--input-kind probabilities` for signal scores. Include `center_ref_base` when `9mer_final` is absent, including for sequence-only runs. Supply scores between 0 and 1 for each requested strategy.
 
 - **Binary** uses one column per requested modification, such as [`s2_prob_m6A`](../examples/minimal_binary_probabilities.csv).
 - **Multi** requires all signal labels even when selecting a subset. Prefix each label in `multi_thirdgen_labels` from `nanoremix catalog` with `s1_prob_` or `s2_prob_`. Each strategy's vector must sum to 1 within `1e-6`. [RNA002 example](guide_20261104/examples/RNA002_both_probabilities.csv) · [RNA004 example](guide_20261104/examples/RNA004_both_probabilities.csv)
 
+<br>
+
 <a id="second-generation-input"></a>
 
-## Sequence input
+<a id="sequence-input"></a>
+
+## 3 · Sequence input
 
 For `secondgen`, `fused` or `both`, supply one of these sources for the same candidate.
 

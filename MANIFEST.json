@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 15705,
-      "sha256": "8a8ade49e1f2ad65e22a15c887784a28b567c14809fb9a15d105b0a18b07c97b"
+      "bytes": 16213,
+      "sha256": "9b1766ab853ba68bcddb667602d95cd980a99d5959117460e4346499d6d69e03"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 22795,
-      "sha256": "5d2fd7fec04c939493be49681194c64bc70250ed5606713341c32a1f8d9834da"
+      "bytes": 22852,
+      "sha256": "49bed327a6802a0a2cde752e8ea429137aca2a4985336e4c4ea1f2e1612b01f5"
     },
     {
       "path": "constraints-models.txt",
@@ -52,23 +52,23 @@
     },
     {
       "path": "docs/INPUTS.md",
-      "bytes": 3176,
-      "sha256": "e73bb5e470f9f7ed9b2316615d5335addc37519a66a4eb88168d86d6c7d692ba"
+      "bytes": 3330,
+      "sha256": "db56086b7278d76f3fb415424eb8eafab7219e7709754402e3ec624de578b043"
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
-      "bytes": 1301,
-      "sha256": "efa7130bb31eeaaf8407ded3ad262a8504f42513b3defb43c7a17f6d6c4bfb51"
+      "bytes": 1316,
+      "sha256": "33ac9cb506dee3ffcc5919a46691a03ba99a65e084df1d528433995a55ced648"
     },
     {
       "path": "docs/MODELS.md",
-      "bytes": 2249,
-      "sha256": "5817919e1c37b29a51e3ea57d532f69a25d2e2f38c5385d35cd4a9b337073ee4"
+      "bytes": 2351,
+      "sha256": "660e1c599a3604ef294af5042014ef4df4c88ee4826e4188b200840274b8f3b7"
     },
     {
       "path": "docs/OPTIONS.md",
-      "bytes": 2605,
-      "sha256": "48d72f3022c296d72e4d05fd0b83f6fab1dad5a1e5364e5178958b1dd23efeb0"
+      "bytes": 2798,
+      "sha256": "297eccad36d8d2f447bc7b39d6b881394d9cd8e56eedbdcb174d1a5302557e1e"
     },
     {
       "path": "docs/figures/controls.svg",
@@ -107,13 +107,13 @@
     },
     {
       "path": "docs/guide_20261104/PREPROCESSING.md",
-      "bytes": 8602,
-      "sha256": "30392a34f60d59d7088731fb18c27a60a329ed123424a97b3cbc57558021310d"
+      "bytes": 8641,
+      "sha256": "a5806a17f9eeda7c689b72cb3d0927415a031a00a9a5477919b4106098f8379c"
     },
     {
       "path": "docs/guide_20261104/examples/README.md",
-      "bytes": 1490,
-      "sha256": "6e822e7b30ca56486f2a7c071732dce59e437e6dff48e4481803fb36e1384c3d"
+      "bytes": 1505,
+      "sha256": "99c27cab23803579a6f84607c08a2ea7180b691aa7652e155ebbc30e88ec93bd"
     },
     {
       "path": "docs/guide_20261104/examples/RNA002_both_probabilities.csv",
