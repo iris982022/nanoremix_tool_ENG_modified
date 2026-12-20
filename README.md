@@ -3,7 +3,7 @@
 <a id="1-overview"></a>
 <a id="1-model-framework"></a>
 
-# <img src="docs/figures/pore.svg" width="44" height="44" align="middle" alt=""> &#8201;1 · Model framework
+# 1 · Model framework
 
 NanoRemix scores RNA modifications at **one candidate position on one read** from Oxford Nanopore direct RNA sequencing. The signal model follows a nucleotide through overlapping pore windows. An optional sequence model adds evidence from an 81 nt window centered on the same base.
 
@@ -17,7 +17,7 @@ The lower left panel follows one nucleotide through nine overlapping RNA004 wind
 
 <a id="2-modification-coverage"></a>
 
-# <img src="docs/figures/pore.svg" width="44" height="44" align="middle" alt=""> &#8201;2 · Modification coverage
+# 2 · Modification coverage
 
 The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** across A, C, G and U. They share 11 modifications. RNA002 supports three additional modifications and RNA004 supports one.
 
@@ -33,7 +33,7 @@ The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** ac
 
 <a id="3-signal-models"></a>
 
-# <img src="docs/figures/signal.svg" width="44" height="44" align="middle" alt=""> &#8201;3 · Signal models
+# 3 · Signal models
 
 <p align="center">
   <img src="docs/figures/figure-2a.png" width="850" alt="RNA002 and RNA004 sensing windows and four signal features.">
@@ -51,7 +51,7 @@ For each 5-mer (RNA002) or 9-mer (RNA004), NanoRemix uses four signal features. 
 
 <a id="4-quick-start"></a>
 
-# <img src="docs/figures/controls.svg" width="44" height="44" align="middle" alt=""> &#8201;4 · Quick start
+# 4 · Quick start
 
 ## 4.1 Install and check the environment
 
@@ -276,7 +276,7 @@ Both thresholds range from 0 to 1 and default to 0. `selection_audit.tsv` keeps 
 <a id="5-binary-and-multi-class-prediction"></a>
 <a id="5-binary-and-multi-class-classification"></a>
 
-# <img src="docs/figures/controls.svg" width="44" height="44" align="middle" alt=""> &#8201;5 · Binary and multi-class classification
+# 5 · Binary and multi-class classification
 
 <p align="center">
   <img src="docs/figures/window-context.svg" width="900" alt="Aligned windows from the example tables. Five overlapping 5-mers span 9 bases on RNA002. Nine overlapping 9-mers span 17 bases on RNA004. The central A occurs in every window.">
@@ -320,7 +320,7 @@ cat results/multi/thirdgen/s2/predictions.tsv
 <a id="8-from-reads-to-sites"></a>
 <a id="6-from-reads-to-sites"></a>
 
-# <img src="docs/figures/signal.svg" width="44" height="44" align="middle" alt=""> &#8201;6 · From reads to sites
+# 6 · From reads to sites
 
 ## 6.1 Filter reads
 
