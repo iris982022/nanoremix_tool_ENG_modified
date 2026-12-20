@@ -11,7 +11,7 @@ NanoRemix scores RNA modifications at **one candidate position on one read** fro
   <img src="docs/figures/figure-1.png" width="940" alt="NanoRemix framework with signal and sequence models, per-read predictions and downstream site analysis.">
 </p>
 
-**Figure 1.** The lower left panel follows a single base through nine RNA004 windows. The right panels show how to combine evidence for each read and summarize reads at a site. [View full size ↗](docs/figures/figure-1.png)
+The lower left panel follows one nucleotide through nine overlapping RNA004 windows. The panels on the right show how NanoRemix combines signal and sequence evidence for each read and how to summarize those reads at a site. [View full size ↗](docs/figures/figure-1.png)
 
 <br>
 
@@ -36,16 +36,10 @@ The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** ac
 # <img src="docs/figures/signal.svg" width="44" height="44" align="middle" alt=""> &#8201;3 · Signal models
 
 <p align="center">
-  <img src="docs/figures/figure-2a.png" width="850" alt="Figure 2a. RNA002 and RNA004 sensing windows and four signal features.">
+  <img src="docs/figures/figure-2a.png" width="850" alt="RNA002 and RNA004 sensing windows and four signal features.">
 </p>
 
-**Figure 2a.** For each window, NanoRemix uses the mean, median and standard deviation of the current, along with the dwell length.
-
-<p align="center">
-  <img src="docs/figures/window-context.svg" width="900" alt="Aligned windows from the example tables. Five overlapping 5-mers span 9 bases on RNA002. Nine overlapping 9-mers span 17 bases on RNA004. The central A occurs in every window.">
-</p>
-
-**Overlapping windows.** Each row shows one window in the [RNA002](docs/guide_20261104/examples/RNA002_prepared_with81.csv) or [RNA004](docs/guide_20261104/examples/RNA004_prepared_with81.csv) example. The teal column follows the same target A as the window shifts one base at a time.
+For each 5-mer (RNA002) or 9-mer (RNA004), NanoRemix uses four signal features. The panels on the right show the mean, median and standard deviation of the current, along with the dwell length.
 
 | Stage | What happens at one candidate position |
 | --- | --- |
@@ -75,7 +69,7 @@ nanoremix catalog --chemistry RNA004
 
 <a id="two-read-example"></a>
 
-<details>
+<details open>
 <summary><strong>Try two reads without downloading weights</strong></summary>
 
 The [example CSV](examples/minimal_binary_probabilities.csv) contains S2 probabilities for two reads at one site.
@@ -92,7 +86,7 @@ Expect `m6A` on `read-001` and `A` on `read-002`. [Calculate the site fraction](
 
 </details>
 
-<details>
+<details open>
 <summary><strong>Install and verify weights for the Section 5 examples</strong></summary>
 
 [Download the RNA004 Binary and Multi packages](USER_GUIDE.md#4-install-and-check-the-weights) and [verify and extract the ZIPs](USER_GUIDE.md#verify-downloads) in the repository root. For a single task, keep only the corresponding task in the loop.
@@ -128,8 +122,8 @@ Choose the workflow for your kit. The numbers below follow the operations in the
 | 3 | **Tombo** with **GraphMap** | Signal aligned to the matching transcriptome |
 | 4 | `extract_tombo_step4.py` | **Step4** TSV with 5-mer features and a separate coordinate file |
 
-<details>
-<summary><strong>Show RNA002 commands for steps 1–4</strong></summary>
+<details open>
+<summary><strong>RNA002 commands for steps 1–4</strong></summary>
 
 Use a fresh run directory and set the paths for your sample and [upstream tools](docs/guide_20261104/PREPROCESSING.md#1-rna002-fast5-to-step4). The example uses a FLO-MIN106 flow cell and a CUDA device.
 
@@ -178,8 +172,8 @@ nanoremix prepare --input run002/sample.step4.feature.tsv \
 | 5 | **Remora** via `feature_extraction_rna004.py` | 9-mer signal features and matching coordinates |
 | 6 | `merge_step6.py` | **Step6** CSV combining features and coordinates |
 
-<details>
-<summary><strong>Show RNA004 commands for steps 1–6</strong></summary>
+<details open>
+<summary><strong>RNA004 commands for steps 1–6</strong></summary>
 
 Place one split of POD5 files under `pod5/split0/`. Set the paths for your [Dorado model and Remora environment](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6). The regions CSV uses `seqnames,start,end,strand`. Its zero-based, half-open intervals specify **9-mer start positions**. For a center at 100, use `[92,101)`.
 
@@ -280,8 +274,15 @@ Both thresholds range from 0 to 1 and default to 0. `selection_audit.tsv` keeps 
 
 <a id="7-run-the-trained-models"></a>
 <a id="5-binary-and-multi-class-prediction"></a>
+<a id="5-binary-and-multi-class-classification"></a>
 
-# <img src="docs/figures/controls.svg" width="44" height="44" align="middle" alt=""> &#8201;5 · Binary and multi-class prediction
+# <img src="docs/figures/controls.svg" width="44" height="44" align="middle" alt=""> &#8201;5 · Binary and multi-class classification
+
+<p align="center">
+  <img src="docs/figures/window-context.svg" width="900" alt="Aligned windows from the example tables. Five overlapping 5-mers span 9 bases on RNA002. Nine overlapping 9-mers span 17 bases on RNA004. The central A occurs in every window.">
+</p>
+
+Each row shows one window around the same target A (teal). In the [RNA002 example](docs/guide_20261104/examples/RNA002_prepared_with81.csv), five overlapping 5-mers span 9 nt. In the [RNA004 example](docs/guide_20261104/examples/RNA004_prepared_with81.csv), nine overlapping 9-mers span 17 nt. Both classifiers use the same prepared input for a given kit.
 
 [Install and verify the weights](#41-install-and-check-the-environment) first. Both commands use the same [four artificial RNA004 observations](docs/guide_20261104/examples/RNA004_prepared_with81.csv). For your own table, change `--input` and match the kit and weights to your data.
 
@@ -339,7 +340,9 @@ $$
 
 **Filtering example.** In the [two-read example](#two-read-example), `--min-confidence 0.85` excludes the A call. The m6A count stays at one, while accepted coverage drops from two reads to one. The cutoff illustrates how filtering changes the denominator.
 
-## 6.3 S1 × S2 site score (Figure 1)
+<a id="63-s1--s2-site-score-figure-1"></a>
+
+## 6.3 S1 × S2 site score
 
 For each label $c$, let $\bar p_{1,c}$ and $\bar p_{2,c}$ be the S1 and S2 mean probabilities over the same accepted reads. Normalize the geometric means across the selected family $C$.
 

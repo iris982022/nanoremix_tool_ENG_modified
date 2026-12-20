@@ -6,7 +6,7 @@
 - [Common CLI options](../OPTIONS.md)
 - [Exact class catalog](catalog.json)
 
-<details>
+<details open>
 <summary>Model metadata and provenance</summary>
 
 - [Frozen Multi component aggregation parameters](frozen_multi_fusion.json)

@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 16727,
-      "sha256": "56e6c72b989ecc83b916eb18f593bf50026a6cd3aa1a28f86457c602d0d08809"
+      "bytes": 16996,
+      "sha256": "f74050f13d42a76d3895ab97a4f3f20294566ff8c6cefea6a4cab58b294eb04d"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 22840,
-      "sha256": "dcb3667f934e1dc4e632638461052e0fbc995af856d8ff3528fbdd05287e9613"
+      "bytes": 22850,
+      "sha256": "ebe938fb9e78f799f9f094c592b3893de5eebe62025b7f12e0a7b75488dac3cc"
     },
     {
       "path": "constraints-models.txt",

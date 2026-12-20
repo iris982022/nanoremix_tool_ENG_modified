@@ -309,7 +309,7 @@ Compare runs using the same labels and match rows by `record_key`. [Output filte
 
 Use the [site formulas](README.md#6-from-reads-to-sites) with a fixed set of labels, mode and strategy. For each sample, group by reference, coordinate and strand. Count a read once per site. Report accepted coverage alongside the fraction and leave sites with no accepted reads unscored.
 
-<details>
+<details open>
 <summary><strong>Compare read fractions before and after filtering</strong></summary>
 
 Run the [two-read example](README.md#two-read-example), then repeat it with an illustrative confidence cutoff. Use the audit to include all accepted labels in the denominator.
@@ -349,7 +349,7 @@ The A call at 0.80 falls below the example cutoff of 0.85. The m6A count stays a
 
 </details>
 
-<details>
+<details open>
 <summary><strong>Calculate the S1 × S2 score for the RNA004 A family</strong></summary>
 
 This example matches accepted observations by `record_key` before averaging probabilities. It uses [precomputed Multi scores](docs/guide_20261104/examples/RNA004_both_probabilities.csv).
