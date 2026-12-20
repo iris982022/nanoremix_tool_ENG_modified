@@ -7,7 +7,7 @@ This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 wei
 3. [Prepare the input table](#3-prepare-the-input-table)
 4. [Install and check the weights](#4-install-and-check-the-weights)
 5. [Run predictions](#run-predictions)
-6. [Interpret the output](#interpret-the-output)
+6. [Interpret the output](#interpret-the-output) · [Site filtering and aggregation](#site-level-analysis)
 7. [CLI parameters and fusion calculations](#7-cli-parameters-and-fusion-calculations)
 
 <a id="model-coverage"></a>
@@ -169,6 +169,35 @@ To use a separate table of second-generation probabilities, replace `--sequence-
 4. Compare matched routes on `record_key` with a common strategy and label scope. S1/S2 output appears in separate folders. Pure second-generation output is written once under `secondgen/none/`. For site-level summaries, group accepted read-level observations using explicit sample and candidate coordinates and report the coverage and denominator used.
 
 Optionally supply a `--truth-column` for evaluation counts and metrics in the run manifest. The packaged artificial examples check formats and command execution. Biological accuracy and across-tool comparisons require independent evaluation data. [Output and evaluation options](docs/OPTIONS.md)
+
+<a id="site-level-analysis"></a>
+
+### 6.1 From read calls to site estimates
+
+The CLI scores each read at a candidate position. Define the site rule separately for each modification and chemistry. Use the same class list, evidence source and strategy across samples.
+
+**Try a read filter.** This repeats the [quick start](README.md#quick-start) with a minimum confidence of 0.85 and saves only accepted modified calls.
+
+```bash
+nanoremix predict --input examples/minimal_binary_probabilities.csv \
+  --chemistry RNA004 --task binary --mods m6A \
+  --input-kind probabilities --mode thirdgen --strategy s2 \
+  --min-confidence 0.85 --output-filter modified \
+  --output results/filtered
+cat results/filtered/thirdgen/s2/selection_audit.tsv
+```
+
+Both example reads cover `site-001`. Before filtering, one of two reads favors m6A. At 0.85, only the m6A call passes. The audit records `below_confidence` for the other read. The fraction changes from 1/2 to 1/1 because the denominator shrank. A single retained read gives very limited evidence about this site. The cutoff here illustrates software behavior.
+
+**Estimate a fraction from accepted labels.**
+
+1. Keep a stable site identifier or join each `record_key` back to its reference, coordinate and strand. Group by sample, reference, position and strand. Count each read once per site and strategy.
+2. Use `--output-filter retained` or select `status=ok` from the default output. Count **all** accepted reads in the family, including the unmodified base and competing modifications. For m6A, divide the number called m6A by that total. A modified-only export omits the unmodified part of the denominator.
+3. Report total eligible reads, accepted coverage, modified count and fraction. Set minimum coverage and a mark-specific fraction or score cutoff with matched controls. Check agreement across replicates when available. If coverage falls below the required minimum, report insufficient support.
+
+When you restrict a Multi analysis to a few labels, `--min-selected-mass` checks how much of the original family probability those labels retained. `--min-confidence` checks the leading probability after selection. Both default to 0.0. A narrow class list can raise conditional confidence even when the selected labels account for little of the original signal.
+
+**Reproduce the site score in Figure 1.** With `--strategy both`, match the same accepted observations across S1 and S2 using `record_key`. For each site, average the per-read probabilities for each class separately within each strategy. Take the geometric mean of the two averages for each class and divide by the sum of these geometric means across the family. If there are no matched reads or that sum is zero, leave the site unscored. This downstream score differs from the fraction of reads assigned a label. The CLI saves the two input tables separately.
 
 ## 7. CLI parameters and fusion calculations
 

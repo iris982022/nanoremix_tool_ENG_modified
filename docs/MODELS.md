@@ -55,7 +55,7 @@ Each candidate has a center reference base. NanoRemix uses that base to route th
 | RNA002 | 0.9083 | 0.9431 | 0.9460 |
 | RNA004 | 0.8509 | 0.9256 | 0.9618 |
 
-Linear, SVM and MLP use all signal blocks with the central window's flanking bases (36 features for RNA002 and 68 for RNA004). S2 includes more flanking sequence. For RNA002, S2 used a row-stratified test split and the baselines used ID-grouped splits. These results describe the evaluated configurations. [Figure PDF](https://github.com/iris982022/nanoremix_tool_ENG/raw/refs/heads/main/docs/figures/SF7.pdf) · [All 24 ROC-AUC values, sample counts and S2 weight hashes](figures/SF7B.tsv)
+Linear, SVM and MLP use all signal blocks with the central window's flanking bases (36 features for RNA002 and 68 for RNA004). S2 includes more flanking sequence. For RNA002, S2 used a row-stratified test split and the baselines used ID-grouped splits. These results describe the evaluated configurations. [Figure PDF](https://github.com/iris982022/nanoremix_tool_ENG_modified/raw/refs/heads/main/docs/figures/SF7.pdf) · [All 24 ROC-AUC values, sample counts and S2 weight hashes](figures/SF7B.tsv)
 
 ## Weights Are Not Sufficient Alone
 

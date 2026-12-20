@@ -17,8 +17,8 @@
     },
     {
       "path": "DISTRIBUTION.json",
-      "bytes": 1140,
-      "sha256": "a530daebeb6f43a1b0892a07edc50906200af4017051767582fc9041aa704207"
+      "bytes": 1149,
+      "sha256": "3ffb341b676f9384d1e392e8826fed4302fa64f9f243203deabe4d5227a5af65"
     },
     {
       "path": "LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 17695,
-      "sha256": "0d692e5574d2fc9a5f967edceb808c8de1382c384ef2e2341b22701f3aba2b4f"
+      "bytes": 12183,
+      "sha256": "2713602c723364f26d8ccd3b7b6368b9f43c621e0795eb0a1c710e1d589614e9"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 15043,
-      "sha256": "89ec52d1d86f6c16d0514ba4878c51c0b15927f9b9d6a7a348dfe8eec15b7cd4"
+      "bytes": 17976,
+      "sha256": "15708aa5a778792f543c4cf2aa1985ac9033074f4375f7f9388c3f2b78cd8bdf"
     },
     {
       "path": "constraints-models.txt",
@@ -62,8 +62,8 @@
     },
     {
       "path": "docs/MODELS.md",
-      "bytes": 10224,
-      "sha256": "ef9b129d2837d0f1a5c87ec4d816dc5f2ee130409e3ba216b2043c8838fe5cb7"
+      "bytes": 10233,
+      "sha256": "a33925fa868c88fce3f3de67482c7ad0de4caa0358a1445415b89ab9d9b17010"
     },
     {
       "path": "docs/OPTIONS.md",
@@ -71,24 +71,24 @@
       "sha256": "717c3a78ee454601c05b8de4ae9ca9331b97c6c0eb21b35303980cf1d9eecb8c"
     },
     {
-      "path": "docs/figures/SF7.png",
-      "bytes": 166908,
-      "sha256": "e7afdebc3b714445ecc5085aa3a23f852cec3ab25b36ab0f047a14e0c80de94e"
-    },
-    {
       "path": "docs/figures/SF7B.tsv",
       "bytes": 2163,
       "sha256": "770329611539c2bcfa18616bf18db042ccecc3c33e62f3dd47f1e6eedc62b1c8"
     },
     {
-      "path": "docs/figures/binary-multi.png",
-      "bytes": 22522,
-      "sha256": "673acc9781a47d1947d4b6d9895e7fb7e400b911496aebf7f71f42febddbbf2b"
+      "path": "docs/figures/figure-1.png",
+      "bytes": 598545,
+      "sha256": "842d320d9b8ede04776908f3ae33ea14ebe144f0648f43939b249e6f9a983427"
     },
     {
-      "path": "docs/figures/prediction-workflow.png",
-      "bytes": 25493,
-      "sha256": "6a456fa78362289adf3e6e58de8aaf689e2a230b5e5e0b1032f78c4f4430f7a9"
+      "path": "docs/figures/nanoremix.png",
+      "bytes": 241995,
+      "sha256": "b3248dc03eb2eefd41f6211c3028c5774a4656ac6e2443369198ad80b553268a"
+    },
+    {
+      "path": "docs/figures/signal-and-sequence.png",
+      "bytes": 206831,
+      "sha256": "84e1404e641bac2d7e2ceb84806c7bd78f450483ba6b53d12197968d75db7987"
     },
     {
       "path": "docs/guide_20261104/CLI_help.txt",
