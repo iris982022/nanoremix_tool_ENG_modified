@@ -17,8 +17,8 @@
     },
     {
       "path": "DISTRIBUTION.json",
-      "bytes": 1282,
-      "sha256": "c52e62b11a65ded4b12a0368a2a613d26a70b630e0472fd16b48473918453efb"
+      "bytes": 1248,
+      "sha256": "7e81a4a77f2f5e743fafcf0bfb25b3371f0c20876295cf50627639567063f34e"
     },
     {
       "path": "LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 17466,
-      "sha256": "9f332599df539cd11e4536e7c2351a25b2165dc15ee57138153bcae97bcf8027"
+      "bytes": 19755,
+      "sha256": "fcb27c590f238f716375f196a4eaac9da9d3cc373202c2a851c563b761d3b389"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 27057,
-      "sha256": "00d86ea67175adb01ea1adc0aa62788fc9963cd98b2aca9637ca1413a0b2d77f"
+      "bytes": 27014,
+      "sha256": "fd1fd740aad5d9dacd6bd7f2e01de30ec16241088226aa4cc240e8833a58cfb3"
     },
     {
       "path": "constraints-models.txt",

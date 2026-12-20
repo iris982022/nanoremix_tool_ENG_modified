@@ -1,6 +1,6 @@
 # NanoRemix User Guide
 
-This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 weights. For a first run, [install the CLI and try the probability examples](README.md#4-quick-start). The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
+This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 weights. For a first run, [install the CLI](README.md#4-quick-start) and try the [two-read example](README.md#two-read-example). The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
 
 1. [Choose a model and evidence route](#1-choose-a-model-and-evidence-route)
 2. [Preprocess raw reads](#preprocess-raw-reads)
@@ -117,7 +117,7 @@ Use `'.[models,second]'` when you also compute sequence probabilities from 81 nt
 
 ### 4.1 Verify the downloads and extract the weights
 
-For the [two RNA004 feature runs](README.md#7-run-the-trained-models), download the two RNA004 ZIPs above and the [release checksum list](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_release_assets_SHA256SUMS_20261104.txt). Save them in `data/downloads/` under the repository root. Start from a clean model directory. On macOS or Linux, run the following block from the repository root. For a single task, keep only its filename in the loop.
+For the [two RNA004 feature runs](README.md#5-binary-and-multi-class-prediction), download the two RNA004 ZIPs above and the [release checksum list](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_release_assets_SHA256SUMS_20261104.txt). Save them in `data/downloads/` under the repository root. Start from a clean model directory. On macOS or Linux, run the following block from the repository root. For a single task, keep only its filename in the loop.
 
 ```bash
 (
@@ -294,7 +294,7 @@ Optionally supply a `--truth-column` for evaluation counts and metrics in the ru
 
 The CLI scores each read at a candidate position. Define the site rule separately for each modification and chemistry. Use the same class list, evidence source and strategy across samples. Save results in a new directory for each run.
 
-**Try a read filter.** This repeats the [binary example](README.md#5-binary-classification) with a minimum confidence of 0.85 and saves only accepted modified calls.
+**Try a read filter.** This repeats the [binary example](README.md#two-read-example) with a minimum confidence of 0.85 and saves only accepted modified calls.
 
 ```bash
 nanoremix predict --input examples/minimal_binary_probabilities.csv \
@@ -313,7 +313,7 @@ Both example reads cover `site-001`. Before filtering, one of two reads favors m
 2. Use `--output-filter retained` or select `status=ok` from the default output. Count **all** accepted reads in the family, including the unmodified base and competing modifications. For m6A, divide the number called m6A by that total. A modified-only export omits the unmodified part of the denominator.
 3. Report total eligible reads, accepted coverage, modified count and fraction. Set minimum coverage and a mark-specific fraction or score cutoff with matched controls. Check agreement across replicates when available. If coverage falls below the required minimum, report insufficient support.
 
-**Run the calculation on the two-read example.** After the [Binary tutorial](README.md#5-binary-classification) and the filter command above, compare the two audit tables. Each contains one observation per read at one site in one sample.
+**Compare the two audit tables.** Run the [two-read example](README.md#two-read-example) and the filter command above. Both runs use the same two reads at one site.
 
 ```bash
 python - <<'PY'
