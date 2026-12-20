@@ -1,24 +1,14 @@
-<h1 align="center"><img src="docs/figures/nanoremix.svg" width="300" alt="NanoRemix"></h1>
-
-<div align="center">
-
-**[1. Framework](#1-model-framework)**  ·   **[2. Coverage](#2-modification-coverage)**  ·   **[3. Signal models](#3-signal-models)**  ·   **[4. Quick start](#4-quick-start)**  ·   **[5. Prediction](#5-binary-and-multi-class-prediction)**  ·   **[6. Sites](#6-from-reads-to-sites)**
-
-[Prepare inputs](#42-prepare-model-inputs)　·　[Select parameters](#43-parameter-selection)　·　[Model weights](USER_GUIDE.md#4-install-and-check-the-weights)　·　[User guide](USER_GUIDE.md)
-
-</div>
-
-<br>
+<p align="center"><img src="docs/figures/nanoremix.svg" width="350" alt="NanoRemix"></p>
 
 <a id="1-overview"></a>
 <a id="1-model-framework"></a>
 
-## <img src="docs/figures/pore.svg" width="40" height="40" align="middle" alt=""> &#8201;1 · Model framework
+# <img src="docs/figures/pore.svg" width="44" height="44" align="middle" alt=""> &#8201;1 · Model framework
 
 NanoRemix scores RNA modifications at **one candidate position on one read** from Oxford Nanopore direct RNA sequencing. The signal model follows a nucleotide through overlapping pore windows. An optional sequence model adds evidence from an 81 nt window centered on the same base.
 
 <p align="center">
-  <img src="docs/figures/figure-1.png" width="740" alt="NanoRemix framework with signal and sequence models, per-read predictions and downstream site analysis.">
+  <img src="docs/figures/figure-1.png" width="940" alt="NanoRemix framework with signal and sequence models, per-read predictions and downstream site analysis.">
 </p>
 
 **Figure 1.** The lower left panel follows a single base through nine RNA004 windows. The right panels show how to combine evidence for each read and summarize reads at a site. [View full size ↗](docs/figures/figure-1.png)
@@ -27,13 +17,15 @@ NanoRemix scores RNA modifications at **one candidate position on one read** fro
 
 <a id="2-modification-coverage"></a>
 
-## <img src="docs/figures/pore.svg" width="40" height="40" align="middle" alt=""> &#8201;2 · Modification coverage
+# <img src="docs/figures/pore.svg" width="44" height="44" align="middle" alt=""> &#8201;2 · Modification coverage
 
-The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** across A, C, G and U. Each dot marks a modification supported by that kit.
+The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** across A, C, G and U. They share 11 modifications. RNA002 supports three additional modifications and RNA004 supports one.
 
-![RNA002 supports 14 modifications and RNA004 supports 12. Eleven are shared.](docs/figures/modification-coverage.png)
+<p align="center">
+  <img src="docs/figures/modification-coverage.png" width="900" alt="Both kits support m6A, m1A, Am, m5C, hm5C, ac4C, o8G, pseudoU, m1psi, m5U and Um. Only RNA002 supports Inosine, FormylC and m7G. Only RNA004 supports Gm.">
+</p>
 
-**CLI labels**　I → `Inosine`　·　f5C → `FormylC`　·　Ψ → `pseudoU`　·　m1Ψ → `m1psi`
+**CLI labels**　 I → `Inosine`　 ·　 f5C → `FormylC`　 ·　 Ψ → `pseudoU`　 ·　 m1Ψ → `m1psi`
 
 [View labels by base and kit →](USER_GUIDE.md#model-coverage)
 
@@ -41,17 +33,23 @@ The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** ac
 
 <a id="3-signal-models"></a>
 
-## <img src="docs/figures/signal.svg" width="40" height="40" align="middle" alt=""> &#8201;3 · Signal models
+# <img src="docs/figures/signal.svg" width="44" height="44" align="middle" alt=""> &#8201;3 · Signal models
 
 <p align="center">
-  <img src="docs/figures/figure-2a.png" width="660" alt="Figure 2a. RNA002 and RNA004 sensing windows and four signal features.">
+  <img src="docs/figures/figure-2a.png" width="850" alt="Figure 2a. RNA002 and RNA004 sensing windows and four signal features.">
 </p>
 
-**Figure 2a.** Read from left to right. As the strand moves through the pore, each window contributes the mean, median and standard deviation of the current, plus the dwell length.
+**Figure 2a.** For each window, NanoRemix uses the mean, median and standard deviation of the current, along with the dwell length.
+
+<p align="center">
+  <img src="docs/figures/window-context.svg" width="900" alt="Aligned windows from the example tables. Five overlapping 5-mers span 9 bases on RNA002. Nine overlapping 9-mers span 17 bases on RNA004. The central A occurs in every window.">
+</p>
+
+**Overlapping windows.** Each row shows one window in the [RNA002](docs/guide_20261104/examples/RNA002_prepared_with81.csv) or [RNA004](docs/guide_20261104/examples/RNA004_prepared_with81.csv) example. The teal column follows the same target A as the window shifts one base at a time.
 
 | Stage | What happens at one candidate position |
 | --- | --- |
-| **Input** | RNA002 uses five overlapping 5-mers (9 nt, 20 values). RNA004 uses nine overlapping 9-mers (17 nt, 36 values). |
+| **Input** | Each row pairs the local sequence (`9mer_final`) with four signal measurements per window. |
 | **Model** | S1 combines individual window scores. S2 scores all windows and their flanking bases together. |
 | **Output** | For each `status=ok` row in `predictions.tsv`, `predicted_label` gives the winning label and `confidence` gives its probability among the selected candidates. |
 
@@ -59,9 +57,9 @@ The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** ac
 
 <a id="4-quick-start"></a>
 
-## <img src="docs/figures/controls.svg" width="40" height="40" align="middle" alt=""> &#8201;4 · Quick start
+# <img src="docs/figures/controls.svg" width="44" height="44" align="middle" alt=""> &#8201;4 · Quick start
 
-### 4.1 Install and check the environment
+## 4.1 Install and check the environment
 
 Use Python 3.10 or 3.11. After installation, run commands from the repository root with a fresh output path each time.
 
@@ -115,13 +113,13 @@ Check for `"preflight_passed": true` for each task. Here `synthetic` limits `doc
 
 <br>
 
-### 4.2 Prepare model inputs
+## 4.2 Prepare model inputs
 
 Choose the workflow for your kit. The numbers below follow the operations in the example commands. **Step4** and **Step6** name the feature tables that `nanoremix prepare` accepts. Already have a [prepared table](#prepared-table)? Go to [parameter selection](#43-parameter-selection).
 
 <a id="rna002--fast5--step4-tsv"></a>
 
-#### 4.2.1 RNA002 · FAST5 → Step4 TSV
+### 4.2.1 RNA002 · FAST5 → Step4 TSV
 
 | Step | Recommended tool | Result |
 | :---: | --- | --- |
@@ -169,7 +167,7 @@ nanoremix prepare --input run002/sample.step4.feature.tsv \
 
 <a id="rna004--pod5--step6-csv"></a>
 
-#### 4.2.2 RNA004 · POD5 → Step6 CSV
+### 4.2.2 RNA004 · POD5 → Step6 CSV
 
 | Step | Recommended tool | Result |
 | :---: | --- | --- |
@@ -223,7 +221,7 @@ nanoremix prepare --input run004/step6.csv \
 
 <a id="prepared-table"></a>
 
-#### 4.2.3 Prepared table
+### 4.2.3 Prepared table
 
 Use a CSV or TSV with one row per candidate position on each read. Keep the original signal normalization. Each window has four columns, starting with `mean_output1`, `median_output1`, `std_output1` and `length_output1`.
 
@@ -236,11 +234,11 @@ For site analysis, retain sample, read, reference, position and strand. For RNA0
 
 <br>
 
-### 4.3 Parameter selection
+## 4.3 Parameter selection
 
 <a id="①-select-the-comparison"></a>
 
-#### 4.3.1 Select the comparison
+### 4.3.1 Select the comparison
 
 Choose `binary` for modified vs unmodified or `multi` for competing forms of one base. With `--mods`, matching unmodified bases are included by default. For an exact Multi comparison, use `--targets` and list every candidate, including any unmodified base.
 
@@ -255,7 +253,7 @@ Choose `binary` for modified vs unmodified or `multi` for competing forms of one
 
 <a id="②-choose-the-input-and-evidence"></a>
 
-#### 4.3.2 Choose the input and evidence
+### 4.3.2 Choose the input and evidence
 
 | Parameter | How to choose |
 | --- | --- |
@@ -268,7 +266,7 @@ When using precomputed Multi scores, supply the full label set even for a subset
 
 <a id="③-filter-and-export"></a>
 
-#### 4.3.3 Filter and export
+### 4.3.3 Filter and export
 
 | Parameter | Effect |
 | --- | --- |
@@ -283,13 +281,13 @@ Both thresholds range from 0 to 1 and default to 0. `selection_audit.tsv` keeps 
 <a id="7-run-the-trained-models"></a>
 <a id="5-binary-and-multi-class-prediction"></a>
 
-## <img src="docs/figures/controls.svg" width="40" height="40" align="middle" alt=""> &#8201;5 · Binary and multi-class prediction
+# <img src="docs/figures/controls.svg" width="44" height="44" align="middle" alt=""> &#8201;5 · Binary and multi-class prediction
 
 [Install and verify the weights](#41-install-and-check-the-environment) first. Both commands use the same [four artificial RNA004 observations](docs/guide_20261104/examples/RNA004_prepared_with81.csv). For your own table, change `--input` and match the kit and weights to your data.
 
 <a id="5-binary-classification"></a>
 
-### 5.1 Binary
+## 5.1 Binary
 
 ```bash
 nanoremix predict --input docs/guide_20261104/examples/RNA004_prepared_with81.csv \
@@ -303,7 +301,7 @@ cat results/binary/thirdgen/s2/predictions.tsv
 
 <a id="6-multi-class-analysis"></a>
 
-### 5.2 Multi-class
+## 5.2 Multi-class
 
 ```bash
 nanoremix predict --input docs/guide_20261104/examples/RNA004_prepared_with81.csv \
@@ -321,13 +319,13 @@ cat results/multi/thirdgen/s2/predictions.tsv
 <a id="8-from-reads-to-sites"></a>
 <a id="6-from-reads-to-sites"></a>
 
-## <img src="docs/figures/signal.svg" width="40" height="40" align="middle" alt=""> &#8201;6 · From reads to sites
+# <img src="docs/figures/signal.svg" width="44" height="44" align="middle" alt=""> &#8201;6 · From reads to sites
 
-### 6.1 Filter reads
+## 6.1 Filter reads
 
 Apply [confidence and label filters](#43-parameter-selection), then keep `status=ok` rows from `selection_audit.tsv`. Count each read once per sample, reference position and strand, separately for each mode and strategy. Choose coverage thresholds using matched controls.
 
-### 6.2 Fraction of reads called modified
+## 6.2 Fraction of reads called modified
 
 At site $s$, divide the number of accepted reads called $m$ by all accepted reads for that base, including unmodified and competing calls.
 
@@ -335,9 +333,13 @@ $$
 f_m(s)=\frac{N_m(s)}{N_{\mathrm{accepted}}(s)}
 $$
 
-In the [two-read example](#two-read-example), one of two accepted reads is called m6A, so the fraction is **0.50**.
+<p align="center">
+  <img src="docs/figures/read-filter.svg" width="880" alt="At site-001, the m6A call has confidence 0.90 and the A call has confidence 0.80. An illustrative minimum confidence of 0.85 excludes the A call. The m6A fraction changes from 1/2 to 1/1.">
+</p>
 
-### 6.3 S1 × S2 site score (Figure 1)
+**Filtering example.** In the [two-read example](#two-read-example), `--min-confidence 0.85` excludes the A call. The m6A count stays at one, while accepted coverage drops from two reads to one. The cutoff illustrates how filtering changes the denominator.
+
+## 6.3 S1 × S2 site score (Figure 1)
 
 For each label $c$, let $\bar p_{1,c}$ and $\bar p_{2,c}$ be the S1 and S2 mean probabilities over the same accepted reads. Normalize the geometric means across the selected family $C$.
 

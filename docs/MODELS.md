@@ -1,4 +1,4 @@
-# <img src="figures/pore.svg" width="38" height="38" align="middle" alt=""> Pretrained models
+<h1><img src="figures/pore.svg" width="42" height="42" align="middle" alt=""> Pretrained models</h1>
 
 NanoRemix v0.3.1 uses the [v0.3.0 weights](https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0). Choose the package for the input you have.
 
@@ -16,7 +16,7 @@ Fusion uses both sources for the same candidate. For example, a Multi run on RNA
 
 <a id="signal-strategies"></a>
 
-## 1 · Signal strategies
+# 1 · Signal strategies
 
 S1 scores each overlapping window separately and combines the predictions. S2, the prediction default, uses all windows and their flanking bases together. Use `--strategy both` to save the two results separately.
 
@@ -24,7 +24,7 @@ S1 scores each overlapping window separately and combines the predictions. S2, t
 
 <a id="install-and-verify"></a>
 
-## 2 · Install and verify
+# 2 · Install and verify
 
 Use Python 3.10 or 3.11. [Verify the downloads and extract them](../USER_GUIDE.md#verify-downloads) in the repository root. Keep the files under `models/` with their original names and paths.
 

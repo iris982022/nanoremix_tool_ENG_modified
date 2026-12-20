@@ -1,4 +1,4 @@
-# <img src="figures/signal.svg" width="38" height="38" align="middle" alt=""> Input formats
+<h1><img src="figures/signal.svg" width="42" height="42" align="middle" alt=""> Input formats</h1>
 
 Use a CSV or TSV with a header and a single chemistry. Each row describes **one candidate position on one read**. Prediction tables can be gzip-compressed. If the table has neither a `chemistry` column nor `9mer_final`, set `--chemistry RNA002` or `--chemistry RNA004`.
 
@@ -6,7 +6,7 @@ Use a CSV or TSV with a header and a single chemistry. Each row describes **one 
 
 <a id="prepared-feature-input"></a>
 
-## 1 · Prepared feature input
+# 1 · Prepared feature input
 
 Use `--input-kind features` with the [signal models](MODELS.md). Supply `9mer_final` as a sequence or as underscore-separated bases. If present, `center_ref_base` must match its center.
 
@@ -25,7 +25,7 @@ Use [`nanoremix prepare`](../README.md#42-prepare-model-inputs) for RNA002 Step4
 
 <a id="precomputed-probabilities"></a>
 
-## 2 · Precomputed probabilities
+# 2 · Precomputed probabilities
 
 Use `--input-kind probabilities` for signal scores. Include `center_ref_base` when `9mer_final` is absent, including for sequence-only runs. Supply scores between 0 and 1 for each requested strategy.
 
@@ -38,7 +38,7 @@ Use `--input-kind probabilities` for signal scores. Include `center_ref_base` wh
 
 <a id="sequence-input"></a>
 
-## 3 · Sequence input
+# 3 · Sequence input
 
 For `secondgen`, `fused` or `both`, supply one of these sources for the same candidate.
 

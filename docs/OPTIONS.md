@@ -1,4 +1,4 @@
-# <img src="figures/controls.svg" width="38" height="38" align="middle" alt=""> Common CLI options
+<h1><img src="figures/controls.svg" width="42" height="42" align="middle" alt=""> Common CLI options</h1>
 
 Use `nanoremix catalog --chemistry RNA004` or `nanoremix catalog --chemistry RNA002` to check supported labels. For the complete option list, run `nanoremix predict --help` or add `--help` to any other command.
 
@@ -6,7 +6,7 @@ Use `nanoremix catalog --chemistry RNA004` or `nanoremix catalog --chemistry RNA
 
 <a id="predict-and-validate"></a>
 
-## 1 · Predict and validate
+# 1 · Predict and validate
 
 Both commands run inference on an [input table](INPUTS.md). Use `predict` with a new `--output` directory to save calls. Use `validate` to check the same input and model without saving predictions. The example below uses supplied probabilities and needs no model download.
 
@@ -20,7 +20,7 @@ nanoremix predict --input examples/minimal_binary_probabilities.csv \
 
 <a id="choose-the-comparison"></a>
 
-## 2 · Choose the comparison
+# 2 · Choose the comparison
 
 | Option | Meaning |
 | --- | --- |
@@ -35,7 +35,7 @@ Choose one of `--mods` and `--targets`. With `--targets`, each modification need
 
 <a id="choose-the-evidence"></a>
 
-## 3 · Choose the evidence
+# 3 · Choose the evidence
 
 | Option | Values |
 | --- | --- |
@@ -50,7 +50,7 @@ As an alternative to `--mode`, use `--data-type synthetic` for signal or `--data
 
 <a id="filter-and-export"></a>
 
-## 4 · Filter and export
+# 4 · Filter and export
 
 - `--min-confidence` sets the minimum probability for the winning label.
 - `--min-selected-mass` sets the minimum fraction of family probability retained by the selected labels before rescaling.

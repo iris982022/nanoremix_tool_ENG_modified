@@ -1,4 +1,4 @@
-# <img src="../../figures/signal.svg" width="38" height="38" align="middle" alt=""> Artificial input examples
+# <img src="../../figures/signal.svg" width="42" height="42" align="middle" alt=""> Artificial input examples
 
 Use these artificial inputs to check file formats and try the CLI.
 

@@ -1,4 +1,4 @@
-# <img src="../figures/pore.svg" width="38" height="38" align="middle" alt=""> Preprocessing references and examples
+# <img src="../figures/pore.svg" width="42" height="42" align="middle" alt=""> Preprocessing references and examples
 
 - [Complete English user guide](../../USER_GUIDE.md)
 - [Raw read preprocessing commands and coordinate joins](PREPROCESSING.md)

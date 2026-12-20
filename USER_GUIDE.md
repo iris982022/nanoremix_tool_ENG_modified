@@ -1,4 +1,4 @@
-# <img src="docs/figures/pore.svg" width="38" height="38" align="middle" alt=""> NanoRemix User Guide
+<h1><img src="docs/figures/pore.svg" width="42" height="42" align="middle" alt=""> NanoRemix User Guide</h1>
 
 This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 weights. For a first run, [install the CLI](README.md#4-quick-start) and try the [two-read example](README.md#two-read-example). The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
 
@@ -14,7 +14,7 @@ This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 wei
 
 <a id="model-coverage"></a>
 
-## 1. Choose a model and evidence route
+# 1. Choose a model and evidence route
 
 Choose RNA002 or RNA004 according to the sequencing kit used for the sample. Binary compares the three dedicated pairs A/m6A, C/m5C and U/pseudoU. You can request several pairs in one run. Multi compares the selected labels within each candidate's reference-base family.
 
@@ -39,11 +39,11 @@ The four unmodified classes are A, C, G and U. `--mods all` selects all modifica
 
 <a id="preprocess-raw-reads"></a>
 
-## 2. Preprocess raw reads
+# 2. Preprocess raw reads
 
 Run the sequencing tools in their own environments. Keep the reference version, strand, candidate coordinates and read IDs available for joining the generated features. The steps follow the [recommended commands](docs/guide_20261104/PREPROCESSING.md).
 
-### 2.1 RNA002 FAST5 to Step4
+## 2.1 RNA002 FAST5 to Step4
 
 1. Basecall with **Guppy** and keep FAST5 output with `--fast5_out`.
 2. Split to one read per file with **ont-fast5-api** (`multi_to_single_fast5`).
@@ -61,7 +61,7 @@ Keep the Step4 `id` to [join reference coordinates](docs/guide_20261104/PREPROCE
 
 <a id="rna004-pod5-to-step6"></a>
 
-### 2.2 RNA004 POD5 to Step6
+## 2.2 RNA004 POD5 to Step6
 
 1. Basecall POD5 with **Dorado** and `--emit-moves`.
 2. Align the reads to the matching reference with `dorado aligner`.
@@ -81,11 +81,11 @@ The Step6 converter requires explicit `+` strands and a single reference per rea
 
 <br>
 
-## 3. Prepare the input table
+# 3. Prepare the input table
 
 Use UTF-8 CSV or TSV with a header. Gzip is supported for prediction tables. Each row is one observation of a candidate center on a particular read. Keep a stable, globally unique `record_key` where possible. Retain `sample_id`, `read_id`, `site_id`, `reference_name`, `pos` and `strand` as needed.
 
-### 3.1 Prepared signal features
+## 3.1 Prepared signal features
 
 | Field | RNA002 | RNA004 |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ Use UTF-8 CSV or TSV with a header. Gzip is supported for prediction tables. Eac
 
 The signal values follow the released models' feature and normalization definitions. Values must be finite, with nonnegative standard deviations and lengths. If present, `center_ref_base` must agree with the central base in `9mer_final`. [RNA002 feature example](docs/guide_20261104/examples/RNA002_prepared_with81.csv) · [RNA004 feature example](docs/guide_20261104/examples/RNA004_prepared_with81.csv)
 
-### 3.2 Precomputed probabilities and sequence input
+## 3.2 Precomputed probabilities and sequence input
 
 - With `--input-kind probabilities`, Binary needs one probability field per requested strategy and pair, such as `s2_prob_m6A`. Multi needs the complete chemistry-native axis for each requested strategy, 18 classes for RNA002 or 16 for RNA004. Probabilities are finite in [0,1]. Multi rows sum to 1 within an absolute tolerance of `1e-6`.
 - For on-the-fly sequence inference, use `--sequence-column sequence81` or a FASTA with explicit identifiers and coordinates. The sequence must have 40 nucleotides on each side, a matching central base and a central 9/17 nt region consistent with the prepared context.
@@ -105,7 +105,7 @@ The signal values follow the released models' feature and normalization definiti
 
 <br>
 
-## 4. Install and check the weights
+# 4. Install and check the weights
 
 Use Python 3.10 or 3.11. Install only the dependencies your input route needs.
 
@@ -125,7 +125,7 @@ Use `'.[models,second]'` when you also compute sequence probabilities from 81 nt
 
 <a id="verify-downloads"></a>
 
-### 4.1 Verify the downloads and extract the weights
+## 4.1 Verify the downloads and extract the weights
 
 For the [two RNA004 feature runs](README.md#5-binary-and-multi-class-prediction), download the two RNA004 ZIPs above and the [release checksum list](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_release_assets_SHA256SUMS_20261104.txt). Save them in `data/downloads/` under the repository root. Start from a clean model directory. On macOS or Linux, run the following block from the repository root. For a single task, keep only its filename in the loop.
 
@@ -149,7 +149,7 @@ For the [two RNA004 feature runs](README.md#5-binary-and-multi-class-prediction)
 
 The archives share `models/SHA256.json`. The `-n` option preserves the first copy. For other tasks, use the corresponding release filenames and checksum entries. If downloads fail verification, stop and check the source and file contents. Only load [trusted model files](SECURITY.md). Hashes establish agreement with the supplied index. Pickle files and model source code can execute code.
 
-### 4.2 Check the selected model
+## 4.2 Check the selected model
 
 Check the RNA004 Binary S2 assets used in the [feature examples](#53-rna004-feature-examples).
 
@@ -165,7 +165,7 @@ For `doctor`, `synthetic` scopes the inventory to third-generation assets. To ch
 
 <a id="run-predictions"></a>
 
-## 5. Run predictions
+# 5. Run predictions
 
 The feature format depends on chemistry. The weight ZIP depends on **both** chemistry and task. Use the combinations in this table to select files and arguments.
 
@@ -176,7 +176,7 @@ The feature format depends on chemistry. The weight ZIP depends on **both** chem
 | RNA004 Binary | `prepared004.csv` | `RNA004` | `binary` | `m6A,m5C,pseudoU` |
 | RNA004 Multi | `prepared004.csv` | `RNA004` | `multi` | `all` |
 
-### 5.1 Signal-only example
+## 5.1 Signal-only example
 
 ```bash
 nanoremix predict --input prepared002.csv --output results/rna002_binary \
@@ -185,7 +185,7 @@ nanoremix predict --input prepared002.csv --output results/rna002_binary \
   --model-root models --model-checksums models/SHA256.json --trust-model-files
 ```
 
-### 5.2 Signal and sequence fusion example
+## 5.2 Signal and sequence fusion example
 
 This example reads an aligned `sequence81` column and writes fusion and both component outputs. It requires the RNA004 Multi and SecondGen packages.
 
@@ -199,7 +199,7 @@ nanoremix predict --input prepared004_with81.csv --output results/own-rna004-fus
 
 To use a separate table of second-generation probabilities, replace `--sequence-column sequence81` with `--second-probabilities second.tsv --join-on record_key`. To perform a trial inference with either command, replace `predict` with `validate` and omit `--output`. For a small trial, point `--input` at a representative subset of already prepared candidate rows. Use a fresh output directory for each prediction.
 
-### 5.3 RNA004 feature examples
+## 5.3 RNA004 feature examples
 
 The three commands below use the same [artificial feature table](docs/guide_20261104/examples/RNA004_prepared_with81.csv). Install the dependencies and extract the [model packages](#4-install-and-check-the-weights) for the selected route. Use `--trust-model-files` only with [verified assets](SECURITY.md).
 
@@ -237,7 +237,7 @@ For sequence alone, change the mode to `--mode secondgen`, choose a new output d
 
 <a id="compare-modes"></a>
 
-### 5.4 Compare evidence modes and strategies
+## 5.4 Compare evidence modes and strategies
 
 Choose one classification task, then decide which evidence to use. Signal examples use the prediction default `--strategy s2`. Paths are relative to the new `--output` directory.
 
@@ -269,7 +269,7 @@ Use `--mode secondgen` for sequence alone. To also save the sequence branch alon
 
 **Check the label scope.** For Multi fusion, `--fusion-scope extended` (default) keeps signal-only labels such as RNA004 hm5C, o8G and m1psi. The sequence model contributes to shared comparisons. Use `--fusion-scope common` to restrict the comparison to shared classes. See `evidence_source` per row. The default fusion weights of 1 and 1 and Binary bias of 0 are CLI settings. Report any changes with the validation data used to choose them.
 
-### 5.5 Run an RNA002 example from Step4
+## 5.5 Run an RNA002 example from Step4
 
 Install the RNA002 Multi ZIP and the signal dependencies from [section 4](#4-install-and-check-the-weights). This example converts nine artificial Step4 events into five overlapping candidates. Use the same prepared table with `--task binary --mods all` and the RNA002 Binary ZIP for the three pairwise comparisons.
 
@@ -293,7 +293,7 @@ cat results/step4-multi/thirdgen/s2/selection_audit.tsv
 
 <a id="interpret-the-output"></a>
 
-## 6. Interpret the output
+# 6. Interpret the output
 
 | File | What to check |
 | --- | --- |
@@ -305,7 +305,7 @@ Compare runs using the same labels and match rows by `record_key`. [Output filte
 
 <a id="site-level-analysis"></a>
 
-### 6.1 From read calls to site estimates
+## 6.1 From read calls to site estimates
 
 Use the [site formulas](README.md#6-from-reads-to-sites) with a fixed set of labels, mode and strategy. For each sample, group by reference, coordinate and strand. Count a read once per site. Report accepted coverage alongside the fraction and leave sites with no accepted reads unscored.
 
@@ -394,7 +394,7 @@ For your own data, choose the site keys and probability columns for your selecte
 
 <a id="7-cli-parameters-and-fusion-calculations"></a>
 
-## 7. Quick references
+# 7. Quick references
 
 - [Choose and verify model packages](docs/MODELS.md)
 - [Check signal and sequence input columns](docs/INPUTS.md)

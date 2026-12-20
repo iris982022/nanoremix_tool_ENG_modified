@@ -1,10 +1,10 @@
-# <img src="../figures/signal.svg" width="38" height="38" align="middle" alt=""> RNA002 and RNA004 preprocessing commands
+<h1><img src="../figures/signal.svg" width="42" height="42" align="middle" alt=""> RNA002 and RNA004 preprocessing commands</h1>
 
 Replace `/path/to/` placeholders with local paths. Use the reference that matches your samples. Run Guppy, Tombo, Dorado, Remora and NanoRemix in their compatible environments.
 
 <br>
 
-## 1. RNA002 FAST5 to Step4
+# 1. RNA002 FAST5 to Step4
 
 The template uses Guppy 6.3.8, ont-fast5-api 4.1.1, Tombo 1.0 and GraphMap 0.5.2. It runs basecalling, single-read splitting, resquiggling, a corrected-event readiness check and 5-mer feature extraction in that order. Tombo operates on the single-read files created for this run.
 
@@ -68,7 +68,7 @@ For large inputs, split by complete reads to preserve adjacent events used in ca
 
 <br>
 
-## 2. RNA002 reference coordinates for fusion
+# 2. RNA002 reference coordinates for fusion
 
 Join the coordinate sidecar to the candidate's retained middle-row `id`. This example is for a shard that fits in memory. Use the same reference FASTA and record IDs as the resquiggle step.
 
@@ -116,7 +116,7 @@ nanoremix predict --input /path/to/sample002.prepared_with_coordinates.csv \
 
 <br>
 
-## 3. RNA004 POD5 to Step6
+# 3. RNA004 POD5 to Step6
 
 This template uses Dorado 1.3.0 with `rna004_130bps_hac@v5.2.0` and ont-remora 3.3.0. Organize POD5 files under `pod5/split0/`. For multiple splits, repeat the extraction for each split before merging. Use the same reference for the aligner, regions and any later FASTA context extraction.
 
@@ -167,7 +167,7 @@ Regions are a CSV with `seqnames,start,end,strand`. The zero-based interval `[st
 
 <br>
 
-## 4. Convert Step6 and prepare fusion inputs
+# 4. Convert Step6 and prepare fusion inputs
 
 For explicit positive-strand Step6 rows, run:
 
