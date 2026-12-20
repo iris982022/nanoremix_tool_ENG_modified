@@ -5,25 +5,23 @@
 
 # 1 · Model framework
 
-## 1.1 Model overview
-
-NanoRemix scores RNA modifications at **one candidate position on one read** from Oxford Nanopore direct RNA sequencing. Binary classification tests a modification against its unmodified base. Multi-class classification compares several forms of the same base.
+NanoRemix estimates which form of a nucleotide is present at **one position on one Oxford Nanopore direct RNA read**. Binary classification compares a modification with its unmodified base. Multi-class classification lets several forms of that base compete.
 
 <p align="center">
   <img src="docs/figures/model-overview.png" width="680" alt="NanoRemix signal and sequence models surrounded by training data and synthetic and biological test sets.">
 </p>
 
-The outer ring groups the datasets used for training (blue) and testing on synthetic (orange) and biological (green) samples. The center shows the signal and sequence models and the two signal strategies, S1 and S2.
+The outer ring shows training data in blue and test data from synthetic and biological samples in orange and green. The center shows the two ways NanoRemix uses the pore signal. **S1** combines scores from individual windows. **S2** scores all windows together.
 
 <br>
-
-## 1.2 Overall workflow
 
 <p align="center">
   <img src="docs/figures/overall-workflow.png" width="960" alt="Signal and sequence classifiers, overlapping RNA004 pore windows, per-read fusion and downstream site scoring.">
 </p>
 
-The signal model follows the same nucleotide through overlapping pore windows. An optional sequence model uses an 81 nt window centered on that base. The right panels show how to combine evidence for each read and summarize accepted reads at a site. [View workflow at full size ↗](docs/figures/overall-workflow.png)
+As the RNA moves through the pore, the same base contributes to several overlapping current measurements. The **signal model** uses these measurements and neighboring bases to score each candidate label. The optional **sequence model** estimates label probabilities from an 81 nt window centered on the same base.
+
+In **fusion mode**, NanoRemix combines the two sources for each read. To estimate a modification fraction at a site, group accepted calls across reads covering that position. [View the workflow at full size ↗](docs/figures/overall-workflow.png)
 
 <br>
 
@@ -34,7 +32,7 @@ The signal model follows the same nucleotide through overlapping pore windows. A
 The RNA002 and RNA004 Multi signal models cover **15 distinct modifications** across A, C, G and U. The tags `002` and `004` identify the kits that support each modification.
 
 <p align="center">
-  <img src="docs/figures/modification-coverage.png" width="806" alt="A, C, G and U structures and modifications by kit. RNA002 and RNA004 share 11 modifications. Inosine, f5C and m7G are specific to RNA002, and Gm is specific to RNA004.">
+  <img src="docs/figures/modification-coverage.png" width="670" alt="A, C, G and U structures and modifications by kit. RNA002 and RNA004 share 11 modifications. Inosine, f5C and m7G are specific to RNA002, and Gm is specific to RNA004.">
 </p>
 
 **CLI labels**　Inos → `Inosine`　·　f5C → `FormylC`　·　pseU → `pseudoU`　·　m1Ψ → `m1psi`
@@ -209,6 +207,18 @@ For site analysis, retain sample, read, reference, position and strand. For RNA0
 | **Multi** | `--task multi --targets m6A,m1A` | Only m6A and m1A. Add `A` to allow an unmodified call. |
 | **Multi** | `--task multi --mods all` | All supported labels for the center base. At an RNA004 A in signal mode, these are A, m6A, m1A and Am. |
 
+**Try a Multi subset without weights.** The [example table](docs/guide_20261104/examples/RNA004_both_probabilities.csv) contains precomputed scores for all four base families. Limit the comparison to A, m6A and m1A and export accepted calls.
+
+```bash
+nanoremix predict --input docs/guide_20261104/examples/RNA004_both_probabilities.csv \
+  --chemistry RNA004 --task multi --targets A,m6A,m1A \
+  --input-kind probabilities --mode thirdgen --strategy s2 \
+  --output-filter retained --output results/a-subset
+cat results/a-subset/thirdgen/s2/predictions.tsv
+```
+
+Only `read-0` has an A center. Its winning label is `m6A`. The audit keeps the other three rows with status `outside_selected_family`.
+
 <a id="②-choose-the-input-and-evidence"></a>
 
 ### 4.3.2 Choose the input and evidence
@@ -276,7 +286,28 @@ nanoremix predict --input docs/guide_20261104/examples/RNA004_prepared_with81.cs
 cat results/multi/thirdgen/s2/predictions.tsv
 ```
 
-> **Example on `read-1`.** Binary chooses `m5C` over C. Multi also considers hm5C and ac4C and chooses `ac4C`.
+<br>
+
+## 5.3 Compare calls on the same read
+
+After running Sections 5.1 and 5.2, match the two output tables by `record_key`. The example below selects the C observation on `read-1`.
+
+```bash
+python - <<'PY'
+import pandas as pd
+
+def calls(task):
+    path = f"results/{task}/thirdgen/s2/predictions.tsv"
+    table = pd.read_csv(path, sep="\t")
+    ok = table.loc[table["status"].eq("ok")].set_index("record_key")
+    return ok["predicted_label"].rename(task)
+
+pair = pd.concat([calls("binary"), calls("multi")], axis=1)
+print(pair.loc["demo-RNA004-C"].to_string())
+PY
+```
+
+Binary chooses `m5C` over C. Multi also considers hm5C and ac4C and chooses `ac4C`.
 
 <br>
 
@@ -298,7 +329,20 @@ $$
 f_m(s)=\frac{N_m(s)}{N_{\mathrm{accepted}}(s)}
 $$
 
-In the [two-read example](#two-read-example), one of two accepted reads is called m6A. The fraction is **1/2 = 0.50**.
+Run the [two-read example](#two-read-example) in Section 4.1 first. Its audit contains one row per read at `site-001`.
+
+```bash
+python - <<'PY'
+import pandas as pd
+
+audit = pd.read_csv("results/quickstart/thirdgen/s2/selection_audit.tsv", sep="\t")
+labels = audit.loc[audit["status"].eq("ok"), "predicted_label"]
+n = labels.eq("m6A").sum()
+print(f"{n}/{len(labels)} = {n / len(labels):.2f}" if len(labels) else "NA")
+PY
+```
+
+The result is **1/2 = 0.50**. The unmodified A call contributes to the denominator.
 
 <a id="63-s1--s2-site-score-figure-1"></a>
 
