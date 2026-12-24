@@ -67,6 +67,8 @@ For each 5-mer (RNA002) or 9-mer (RNA004), NanoRemix uses four signal features. 
 
 ## 4.1 Install and check the environment
 
+Download pretrained model packages from [this repository's v0.3.1 release](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/tag/v0.3.1). The packages retain the original v0.3.0 model weights and checksums.
+
 Use Python 3.10 or 3.11. After installation, run commands from the repository root with a fresh output path each time.
 
 ```bash

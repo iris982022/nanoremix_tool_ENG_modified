@@ -14,5 +14,5 @@
   "compact_package_note": "English README, user guide, quick references for models, input formats and common CLI options, and preprocessing commands. The five route-specific model ZIPs are distributed as Release assets.",
   "source_archive": "NanoRemix_GitHub_source.zip",
   "documentation_update": "The README shows the model overview, overall workflow and modification coverage separately. The quick start summarizes preprocessing by kit and links to the full commands.",
-  "model_release": "https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0"
+  "model_release": "https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/tag/v0.3.1"
 }

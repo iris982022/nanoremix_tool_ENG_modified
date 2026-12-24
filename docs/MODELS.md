@@ -1,6 +1,6 @@
 <h1><img src="figures/pore.svg" width="42" height="42" align="middle" alt=""> Pretrained models</h1>
 
-NanoRemix v0.3.1 uses the [v0.3.0 weights](https://github.com/iris982022/nanoremix_tool_ENG/releases/tag/v0.3.0). Choose the package for the input you have.
+NanoRemix v0.3.1 uses the original v0.3.0 weights, hosted in [this repository's v0.3.1 release](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/tag/v0.3.1). Choose the package for the input you have.
 
 | Input | Weights to download |
 | --- | --- |

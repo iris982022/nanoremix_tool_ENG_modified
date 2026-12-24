@@ -119,15 +119,15 @@ Use `'.[models,second]'` when you also compute sequence probabilities from 81 nt
 
 | Task | RNA002 ZIP | RNA004 ZIP |
 | --- | --- | --- |
-| Binary | [RNA002 Binary](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_RNA002_Binary_20261104.zip) | [RNA004 Binary](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_RNA004_Binary_20261104.zip) |
-| Multi | [RNA002 Multi](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_RNA002_Multi_20261104.zip) | [RNA004 Multi](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_RNA004_Multi_20261104.zip) |
-| Sequence inference | [Shared SecondGen](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_models_SecondGen_20261104.zip) | Same shared ZIP |
+| Binary | [RNA002 Binary](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/download/v0.3.1/NanoRemix_v0.3.0_models_RNA002_Binary_20261104.zip) | [RNA004 Binary](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/download/v0.3.1/NanoRemix_v0.3.0_models_RNA004_Binary_20261104.zip) |
+| Multi | [RNA002 Multi](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/download/v0.3.1/NanoRemix_v0.3.0_models_RNA002_Multi_20261104.zip) | [RNA004 Multi](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/download/v0.3.1/NanoRemix_v0.3.0_models_RNA004_Multi_20261104.zip) |
+| Sequence inference | [Shared SecondGen](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/download/v0.3.1/NanoRemix_v0.3.0_models_SecondGen_20261104.zip) | Same shared ZIP |
 
 <a id="verify-downloads"></a>
 
 ## 4.1 Verify the downloads and extract the weights
 
-For the [two RNA004 feature runs](README.md#5-binary-and-multi-class-prediction), download the two RNA004 ZIPs above and the [release checksum list](https://github.com/iris982022/nanoremix_tool_ENG/releases/download/v0.3.0/NanoRemix_v0.3.0_release_assets_SHA256SUMS_20261104.txt). Save them in `data/downloads/` under the repository root. Start from a clean model directory. On macOS or Linux, run the following block from the repository root. For a single task, keep only its filename in the loop.
+For the [two RNA004 feature runs](README.md#5-binary-and-multi-class-prediction), download the two RNA004 ZIPs above and the [release checksum list](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/download/v0.3.1/NanoRemix_v0.3.0_release_assets_SHA256SUMS_20261104.txt). Save them in `data/downloads/` under the repository root. Start from a clean model directory. On macOS or Linux, run the following block from the repository root. For a single task, keep only its filename in the loop.
 
 ```bash
 (
