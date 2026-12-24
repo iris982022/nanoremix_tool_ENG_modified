@@ -1,1 +1,1 @@
-"""Model-compatible source retained from the author-supplied bundle."""
+"""Model-compatible source retained from the supplied bundle."""

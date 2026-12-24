@@ -1,7 +1,7 @@
 # Source Notice
 
 NanoRemix includes feature constructors and model compatibility code from the
-author-supplied `NanoRemix_final_code_bundle.zip`:
+supplied `NanoRemix_final_code_bundle.zip`:
 
 - `_vendor/binary5`: original RNA002 Binary feature and model adapters.
 - `_vendor/binary9`: original RNA004 Binary feature and model adapters.

@@ -16,7 +16,7 @@ VERIFY = importlib.util.module_from_spec(VERIFY_SPEC)
 VERIFY_SPEC.loader.exec_module(VERIFY)
 
 
-def test_release_excludes_author_documents_and_weights(tmp_path):
+def test_release_excludes_source_documents_and_weights(tmp_path):
     report = RELEASE.build(ROOT, tmp_path / "release")
     package = tmp_path / "release/NanoRemix"
     assert report["package_kind"] == "source_only"

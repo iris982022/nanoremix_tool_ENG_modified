@@ -1,4 +1,4 @@
-"""Synthetic trained estimators test plumbing, not author-model equivalence."""
+"""Synthetic trained estimators test plumbing, not source-model equivalence."""
 
 import importlib
 import json

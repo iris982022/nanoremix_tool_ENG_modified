@@ -79,7 +79,7 @@ def build(root, output):
         "real_model_inference_verified": False, "files": archive_manifest,
         "file_count": len(archive_manifest), "archive": archive.name,
         "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-        "excluded": ["author manuscript audits", "historical validation reports",
+        "excluded": ["source manuscript audits", "historical validation reports",
                      "release drafts", "paper/figures", "raw data", "model weights",
                      "Git metadata", "build products and caches"],
     }

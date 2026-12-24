@@ -3,7 +3,7 @@
 Original trained assets use pickle/joblib, Python source loading and PyTorch
 checkpoints. Loading these formats can execute arbitrary code.
 
-- Load only author-verified local assets with explicit `--trust-model-files`.
+- Load only locally verified assets with explicit `--trust-model-files`.
 - Verify SHA256 against a trusted manifest when available.
 - Keep models, raw reads, credentials and private annotations out of Git.
 - The package never downloads a model, silently substitutes an asset, or sends
