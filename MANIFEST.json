@@ -212,8 +212,8 @@
     },
     {
       "path": "pyproject.toml",
-      "bytes": 727,
-      "sha256": "8d7e5aa570e906eff54f23262507c614fd71266d552764b92bafc8433064ce73"
+      "bytes": 744,
+      "sha256": "238c47aeddbf13557a81cee31197201a448b3439e228e4fab902c6d266545ae8"
     },
     {
       "path": "src/nanoremix/__init__.py",
