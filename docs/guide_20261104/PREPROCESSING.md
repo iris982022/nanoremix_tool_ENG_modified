@@ -197,3 +197,17 @@ nanoremix prepare --input /path/to/positive_step6.csv \
 ```
 
 The converter rejects negative and mixed strands. The catalog-specific `prepare_model_input.py` and `add_splice_aware_context.py` scripts assume known annotations and truth labels. An adapter for other samples must preserve candidate identity and orient the 17 nt context and signal slots together. If 81 nt context crosses a splice junction, use a matching transcript or verified CIGAR-derived path. [Known limitations](../KNOWN_LIMITATIONS.md) · [Prediction commands](../../USER_GUIDE.md#run-predictions)
+
+For downstream site summaries, add the standard metadata names to the positive-strand prepared input. `pos` below is the zero-based target coordinate. Choose a sample identifier appropriate to the input.
+
+```python
+import pandas as pd
+
+table = pd.read_csv("prepared004.csv")
+table["sample_id"] = "sample004"
+table["reference_name"] = table["ref_name"]
+table["pos"] = table["ref_start"] + 4
+table.to_csv("prepared004_with_sites.csv", index=False)
+```
+
+Use `prepared004_with_sites.csv` as the prediction input to retain these fields in the output. For signal and sequence fusion, also supply [matching sequence evidence](../INPUTS.md#sequence-input).

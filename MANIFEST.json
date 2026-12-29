@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 18182,
-      "sha256": "312a98882c4d301aa2d1af72547bae561d5919d2b5b7e48c79e97397de69c81c"
+      "bytes": 12149,
+      "sha256": "78f2b6c285baf1639b065af3d56e714508907e14fdf9f3b2ee02952a3a968c5b"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 23152,
-      "sha256": "c5f254b84a8844a7dccd60c250508d25f5afc5fd26ff4b1f9b2e365662eac1ee"
+      "bytes": 24214,
+      "sha256": "36b96fb36f9daf4c9ec167117848dd102561d1d16856c218f3103c3fb8f91c50"
     },
     {
       "path": "constraints-models.txt",
@@ -52,8 +52,8 @@
     },
     {
       "path": "docs/INPUTS.md",
-      "bytes": 3334,
-      "sha256": "47c6c0c1ab9e374a4f55944f8579f4ae87882346a2d19d80d82ed45d002a30b5"
+      "bytes": 3764,
+      "sha256": "fd2c903a3378f3d385f773ee42b33254f4baafeaca7ca22d2adc60fc5f77b251"
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
@@ -122,8 +122,8 @@
     },
     {
       "path": "docs/guide_20261104/PREPROCESSING.md",
-      "bytes": 10731,
-      "sha256": "3ef1a9787aacde29029ebdca3ee007057cb4fca2f7d07bb5366118cdc834f7d3"
+      "bytes": 11381,
+      "sha256": "9f3432bba120a82b3789f730efece063fef6d159f948d0847299c1296dc2d94c"
     },
     {
       "path": "docs/guide_20261104/examples/README.md",

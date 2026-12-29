@@ -1,10 +1,13 @@
-# <img src="../figures/pore.svg" width="42" height="42" align="middle" alt=""> Preprocessing references and examples
+# Preprocessing references and examples
 
-- [Complete English user guide](../../USER_GUIDE.md)
-- [Raw read preprocessing commands and coordinate joins](PREPROCESSING.md)
-- [Example inputs](examples/README.md)
-- [Common CLI options](../OPTIONS.md)
-- [Exact class catalog](catalog.json)
+| Need | Document |
+| --- | --- |
+| Main workflow and runnable examples | [Repository README](../../README.md) |
+| Model selection, fusion and site calculations | [User guide](../../USER_GUIDE.md) |
+| Raw-read commands and reference coordinates | [Preprocessing](PREPROCESSING.md) |
+| Column requirements and artificial inputs | [Input formats](../INPUTS.md) and [example files](examples/README.md) |
+| Parameter definitions | [CLI options](../OPTIONS.md) |
+| Complete supported labels | [Class catalog](catalog.json) |
 
 <details open>
 <summary>Model metadata and provenance</summary>

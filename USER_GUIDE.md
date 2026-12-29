@@ -2,6 +2,13 @@
 
 For a first run, [install NanoRemix](README.md#4-quick-start) and try the [two-read example](README.md#two-read-example). The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
 
+| Starting point | Next step |
+| --- | --- |
+| RNA002 FAST5 or RNA004 POD5 | Follow [raw-read preprocessing](#preprocess-raw-reads) for your kit. |
+| Step4 TSV or Step6 CSV | Run the matching [`nanoremix prepare` command](README.md#prepared-table). |
+| Prepared signal features | [Install the matching weights](#4-install-and-check-the-weights), then [run inference](#run-predictions). |
+| Precomputed probabilities | Check the [required probability columns](docs/INPUTS.md#precomputed-probabilities), then run with `--input-kind probabilities`. |
+
 1. [Choose a model and evidence route](#1-choose-a-model-and-evidence-route)
 2. [Preprocess raw reads](#preprocess-raw-reads)
 3. [Prepare the input table](#3-prepare-the-input-table)
@@ -307,7 +314,13 @@ Compare runs using the same labels and match rows by `record_key`. [Output filte
 
 ## 6.1 From read calls to site estimates
 
-Use the [site formulas](README.md#6-from-reads-to-sites) with a fixed set of labels, mode and strategy. For each sample, group by reference, coordinate and strand. Count a read once per site. Report accepted coverage alongside the fraction and leave sites with no accepted reads unscored.
+For each sample, group `status=ok` calls by reference, coordinate and strand. Count each read once per site, using a fixed set of labels, mode and strategy. The fraction called modification $m$ is
+
+$$
+f_m(s)=\frac{N_m(s)}{N_{\mathrm{accepted}}(s)}
+$$
+
+The denominator includes accepted unmodified and competing calls for the same base. Report accepted coverage alongside the fraction and leave sites with no accepted reads unscored. [Coordinate fields](docs/INPUTS.md#prepared-feature-input)
 
 <details open>
 <summary><strong>Compare read fractions before and after filtering</strong></summary>
@@ -353,6 +366,12 @@ The A call at 0.80 falls below the example cutoff of 0.85. The m6A count stays a
 <summary><strong>Calculate the S1 × S2 score for the RNA004 A family</strong></summary>
 
 This example matches accepted observations by `record_key` before averaging probabilities. It uses [precomputed Multi scores](docs/guide_20261104/examples/RNA004_both_probabilities.csv).
+
+Let $\bar p_{1,c}$ and $\bar p_{2,c}$ be the S1 and S2 mean probabilities over the same accepted reads for label $c$. Normalize their geometric means across the selected base-family labels $C$.
+
+$$
+P_c(s)=\frac{\sqrt{\bar p_{1,c}(s)\,\bar p_{2,c}(s)}}{\sum_{k\in C}\sqrt{\bar p_{1,k}(s)\,\bar p_{2,k}(s)}}
+$$
 
 ```bash
 nanoremix predict --input docs/guide_20261104/examples/RNA004_both_probabilities.csv \

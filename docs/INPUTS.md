@@ -19,6 +19,8 @@ Window 1 uses `mean_output1`, `median_output1`, `std_output1` and `length_output
 
 Use [`nanoremix prepare`](../README.md#42-prepare-model-inputs) for RNA002 Step4 or RNA004 Step6 tables. The Step6 converter requires explicit `+` strands and one reference per read. Negative or mixed strands need a [strand-aware preparation method](KNOWN_LIMITATIONS.md).
 
+For site summaries, include `sample_id`, `read_id`, `reference_name`, `pos` and `strand` in the prepared table. These fields are retained in prediction output. Use a consistent coordinate system for `pos`. The positive-strand RNA004 center is the prepared row's `ref_start + 4`, which is zero-based. [Add site fields to RNA004 input](guide_20261104/PREPROCESSING.md#4-convert-step6-and-prepare-fusion-inputs). Use `--keep-features` to retain additional input columns.
+
 <br>
 
 <a id="precomputed-third-generation-probabilities"></a>
@@ -46,4 +48,4 @@ For `secondgen`, `fused` or `both`, supply one of these sources for the same can
 - **FASTA.** Use `--context-fasta`, `--fasta-id-column`, `--center-column` and `--coordinate-base` (`0` or `1`). Coordinates refer to the named record. Use `--strand-column` to reverse-complement `-` windows when needed.
 - **Sequence scores.** Supply all 15 `second_prob_<label>` columns listed by `secondgen_labels` in `nanoremix catalog`. Include them inline or use `--second-probabilities second.tsv --join-on record_key` with unique, nonempty keys.
 
-For [site summaries](../README.md#6-from-reads-to-sites), retain sample, read, reference, position and strand. If supplied, `record_key` must be unique per observation, even when several reads cover the same site.
+If supplied, `record_key` must be unique per observation, even when several reads cover the same site. Use the same identity keys when joining independent probability tables.
