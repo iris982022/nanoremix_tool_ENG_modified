@@ -1,6 +1,5 @@
 """Exercise raw-feature contracts with simulated Remora reads and real HDF5 I/O."""
 
-from collections import Counter
 import importlib.util
 import json
 from pathlib import Path
@@ -99,7 +98,7 @@ def runtime(tmp_path, monkeypatch):
     ]), raising=False)
     monkeypatch.setattr(EXTRACT, "FLAGS", SimpleNamespace(
         pod5_dir=str(tmp_path / "pod5"), bam=str(tmp_path / "bam"),
-        output=str(tmp_path / "features"), output_format="npz", kmer=9,
+        output=str(tmp_path / "features"), kmer=9,
         step=1, resquiggle=True, read_ids=None, run_id="test",
     ), raising=False)
     return reads
@@ -141,29 +140,34 @@ def test_vector_windows_retain_last_complete_window_and_drop_nan_windows(runtime
         np.testing.assert_array_equal(after, before[1:])
 
 
-def test_npz_hdf5_merge_and_prepare_produce_the_same_model_input(runtime, tmp_path):
+def test_hdf5_merge_and_prepare_preserve_signal_and_candidate_identity(runtime, tmp_path):
     h5py = pytest.importorskip("h5py")
-    for output_format in ("npz", "hdf5"):
-        EXTRACT.FLAGS.output_format = output_format
-        EXTRACT.FLAGS.output = str(tmp_path / output_format)
-        EXTRACT.iterate_split("split0")
-        assert MERGE.merge(tmp_path / output_format, tmp_path / f"{output_format}.csv", chunk_size=2) == 18
-        assert main(["prepare", "--input", str(tmp_path / f"{output_format}.csv"),
-                     "--output", str(tmp_path / f"{output_format}-prepared.csv"),
-                     "--chemistry", "RNA004", "--format", "step6"]) == 0
-    with np.load(tmp_path / "npz/split0.npz", allow_pickle=False) as old, h5py.File(tmp_path / "hdf5/split0.h5") as new:
-        assert new.attrs["complete"]
-        assert new.attrs["feature_rows"] == 18
-        assert new.attrs["read_count"] == 2
-        for key in ("seq", "stat", "level", "bse"):
-            actual = np.concatenate([new["reads"][read][key][:] for read in sorted(new["reads"])])
-            np.testing.assert_array_equal(actual, old[key])
-        assert {group.attrs["read_id"] for group in new["reads"].values()} == set(runtime)
-    for suffix in (".csv", "-prepared.csv"):
-        a = pd.read_csv(tmp_path / ("npz" + suffix))
-        b = pd.read_csv(tmp_path / ("hdf5" + suffix))
-        pd.testing.assert_frame_equal(a, b)
-    prepared = pd.read_csv(tmp_path / "hdf5-prepared.csv")
+    EXTRACT.iterate_split("split0")
+    with h5py.File(tmp_path / "features/split0.h5") as store:
+        assert store.attrs["complete"]
+        assert store.attrs["feature_rows"] == 18
+        assert store.attrs["read_count"] == 2
+        for number, name in enumerate(sorted(runtime)):
+            group = store["reads"][f"{number:012d}"]
+            assert group.attrs["read_id"] == name
+            expected = EXTRACT.extract_kmer_features(runtime[name])
+            for key, values in zip(("seq", "stat", "level", "bse"), expected[:4]):
+                np.testing.assert_array_equal(group[key][:], values)
+    output = tmp_path / "step6.csv"
+    assert MERGE.merge(tmp_path / "features", output, chunk_size=2) == 18
+    step6 = pd.read_csv(output)
+    assert len(step6.columns) == 43
+    for _, row in step6.iterrows():
+        read = runtime[row.read_id]
+        offset = int(row.ref_start) - 100
+        assert row.sequence_input.replace("U", "T") == read.ref_seq[offset:offset + 9]
+        stats = EXTRACT.extract_signal_stats(read)
+        for position in range(1, 10):
+            for metric, column in (("mean", 0), ("std", 1), ("median", 5), ("length", 2)):
+                assert row[f"{metric}_output{position}"] == pytest.approx(stats[offset + position - 1, column])
+    assert main(["prepare", "--input", str(output), "--output", str(tmp_path / "prepared.csv"),
+                 "--chemistry", "RNA004", "--format", "step6"]) == 0
+    prepared = pd.read_csv(tmp_path / "prepared.csv")
     assert len(prepared) == 2
     for _, row in prepared.iterrows():
         assert row["9mer_final"].replace("_", "").replace("U", "T") == runtime[row.read_id].ref_seq[:17]
@@ -185,7 +189,6 @@ def test_streaming_writer_receives_each_read_before_the_next_is_extracted(runtim
 
     monkeypatch.setattr(EXTRACT, "extract_kmer_features", extract)
     monkeypatch.setattr(EXTRACT, "write_hdf5_read", write)
-    EXTRACT.FLAGS.output_format = "hdf5"
     EXTRACT.iterate_split("split0")
     assert [event[0] for event in events] == ["extract", "write", "extract", "write"]
 
@@ -193,7 +196,6 @@ def test_streaming_writer_receives_each_read_before_the_next_is_extracted(runtim
 def test_short_reads_and_explicit_read_selection_are_preserved(runtime, tmp_path):
     h5py = pytest.importorskip("h5py")
     runtime["short"] = make_read("short", length=500)
-    EXTRACT.FLAGS.output_format = "hdf5"
     EXTRACT.FLAGS.read_ids = {"short", "read-two"}
     EXTRACT.iterate_split("split0")
     with h5py.File(tmp_path / "features/split0.h5") as store:
@@ -211,7 +213,6 @@ def test_single_pod5_file_layout_is_supported(tmp_path):
 @pytest.mark.parametrize("failure", ["empty", "write"])
 def test_failed_streaming_does_not_publish_partial_files(runtime, tmp_path, monkeypatch, failure):
     pytest.importorskip("h5py")
-    EXTRACT.FLAGS.output_format = "hdf5"
     if failure == "empty":
         EXTRACT.FLAGS.read_ids = set()
         error, message = RuntimeError, "zero rows"
@@ -228,7 +229,6 @@ def test_failed_streaming_does_not_publish_partial_files(runtime, tmp_path, monk
 @pytest.mark.parametrize("corruption", ["schema", "complete", "count", "columns", "seq", "nan", "negative", "strand", "start"])
 def test_corrupt_hdf5_is_rejected_without_step6_output(runtime, tmp_path, corruption):
     h5py = pytest.importorskip("h5py")
-    EXTRACT.FLAGS.output_format = "hdf5"
     EXTRACT.iterate_split("split0")
     with h5py.File(tmp_path / "features/split0.h5", "r+") as store:
         group = store["reads/000000000000"]
@@ -256,38 +256,31 @@ def test_corrupt_hdf5_is_rejected_without_step6_output(runtime, tmp_path, corrup
     assert not list(tmp_path.glob(".step6.csv.*.tmp"))
 
 
-def test_legacy_npz_numeric_coordinate_headers_are_supported(runtime, tmp_path):
+def test_merge_chunk_size_does_not_change_rows_or_values(runtime, tmp_path):
     EXTRACT.iterate_split("split0")
-    path = tmp_path / "features/split0.csv"
-    frame = pd.read_csv(path)
-    frame.columns = range(6)
-    frame.to_csv(path, index=False)
-    assert MERGE.merge(path.parent, tmp_path / "step6.csv") == 18
+    for size in (1, 100):
+        MERGE.merge(tmp_path / "features", tmp_path / f"step6-{size}.csv", chunk_size=size)
+    pd.testing.assert_frame_equal(pd.read_csv(tmp_path / "step6-1.csv"), pd.read_csv(tmp_path / "step6-100.csv"))
 
 
-def test_npz_coordinate_columns_are_matched_by_name(runtime, tmp_path):
+def test_hdf5_reader_limits_batch_size(runtime, tmp_path):
     EXTRACT.iterate_split("split0")
-    path = tmp_path / "features/split0.csv"
-    frame = pd.read_csv(path)
-    frame[frame.columns[::-1]].to_csv(path, index=False)
-    MERGE.merge(path.parent, tmp_path / "step6.csv")
-    output = pd.read_csv(tmp_path / "step6.csv")
-    assert output.ref_start.min() == 100 and output.ref_name.eq("ref/α").all()
+    batches = list(MERGE.hdf5_batches(tmp_path / "features/split0.h5", chunk_size=2))
+    assert sum(len(coords) for coords, _, _ in batches) == 18
+    assert all(len(coords) <= 2 and len(seq) <= 2 and len(stat) <= 2 for coords, seq, stat in batches)
 
 
-def test_duplicate_split_formats_are_rejected(runtime, tmp_path):
-    EXTRACT.iterate_split("split0")
-    (tmp_path / "features/split0.h5").touch()
-    with pytest.raises(ValueError, match="same split"):
-        MERGE.merge(tmp_path / "features", tmp_path / "step6.csv")
+def test_empty_feature_directory_is_rejected(tmp_path):
+    with pytest.raises(RuntimeError, match="No HDF5"):
+        MERGE.merge(tmp_path, tmp_path / "step6.csv")
 
 
 def test_existing_features_and_step6_are_not_overwritten(runtime, tmp_path):
     EXTRACT.iterate_split("split0")
-    original = (tmp_path / "features/split0.npz").read_bytes()
+    original = (tmp_path / "features/split0.h5").read_bytes()
     with pytest.raises(FileExistsError):
         EXTRACT.iterate_split("split0")
-    assert (tmp_path / "features/split0.npz").read_bytes() == original
+    assert (tmp_path / "features/split0.h5").read_bytes() == original
     output = tmp_path / "step6.csv"
     output.write_text("existing result", encoding="utf-8")
     with pytest.raises(FileExistsError):
@@ -299,7 +292,6 @@ def test_hdf5_preserves_negative_strand_and_prepare_still_rejects_it(runtime, tm
     pytest.importorskip("h5py")
     for name in runtime:
         runtime[name] = make_read(name, strand="-")
-    EXTRACT.FLAGS.output_format = "hdf5"
     EXTRACT.iterate_split("split0")
     output = tmp_path / "step6.csv"
     MERGE.merge(tmp_path / "features", output)
@@ -310,10 +302,15 @@ def test_hdf5_preserves_negative_strand_and_prepare_still_rejects_it(runtime, tm
     assert not prepared.exists()
 
 
-def test_legacy_npz_row_mismatch_aborts_without_output(runtime, tmp_path):
+def test_hdf5_shape_mismatch_aborts_without_output(runtime, tmp_path):
+    h5py = pytest.importorskip("h5py")
     EXTRACT.iterate_split("split0")
-    path = tmp_path / "features/split0.csv"
-    pd.read_csv(path).iloc[:-1].to_csv(path, index=False)
-    with pytest.raises(ValueError, match="Row mismatch"):
+    path = tmp_path / "features/split0.h5"
+    with h5py.File(path, "r+") as store:
+        group = store["reads/000000000000"]
+        values = group["seq"][:]
+        del group["seq"]
+        group.create_dataset("seq", data=values[:-1])
+    with pytest.raises(ValueError, match="array shape"):
         MERGE.merge(path.parent, tmp_path / "step6.csv")
     assert not (tmp_path / "step6.csv").exists()

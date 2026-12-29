@@ -27,15 +27,21 @@ if [[ ! -f "$marker" ]]; then
         --reg "$REGIONS" \
         --level "$KMER_LEVELS" \
         --output "$SAMPLE_ROOT/features" \
-        --threads "${SLURM_CPUS_PER_TASK}" \
         --run-id "${SLURM_JOB_ID}_${SLURM_ARRAY_TASK_ID}" \
         --splits "${SLURM_ARRAY_TASK_ID}" \
         --kmer 9 \
         --step 1 \
         --resquiggle True
-    test -s "$SAMPLE_ROOT/features/$split.npz"
-    test -s "$SAMPLE_ROOT/features/$split.csv"
-    rows="$(awk 'END {print NR - 1}' "$SAMPLE_ROOT/features/$split.csv")"
+    test -s "$SAMPLE_ROOT/features/$split.h5"
+    rows="$("$REMORA_PYTHON" - "$SAMPLE_ROOT/features/$split.h5" <<'PY'
+import sys
+import h5py
+
+with h5py.File(sys.argv[1], "r") as store:
+    assert store.attrs["complete"]
+    print(int(store.attrs["feature_rows"]))
+PY
+    )"
     test "$rows" -gt 0
     printf 'feature_rows\t%s\n' "$rows" > "$SAMPLE_ROOT/features/$split.read_counts.tsv.tmp"
     mv "$SAMPLE_ROOT/features/$split.read_counts.tsv.tmp" \

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert NanoRemix NPZ/CSV or streamed HDF5 features to one Step6 CSV."""
+"""Convert NanoRemix RNA004 HDF5 features to a Step6 CSV in bounded batches."""
 
 from __future__ import annotations
 
@@ -15,26 +15,6 @@ import pandas as pd
 COORD_COLUMNS = ["read_id", "ref_name", "ref_start", "ref_end", "kmer_length", "strand"]
 STAT_COLUMNS = ["mean", "sd", "dwell", "min", "q1", "median", "q3", "max"]
 HDF5_SCHEMA = "nanoremix.rna004.features.v1"
-
-
-def npz_batches(path, chunk_size):
-    sidecar = path.with_suffix(".csv")
-    if not sidecar.is_file():
-        raise FileNotFoundError(f"Missing coordinate sidecar: {sidecar}")
-    with np.load(path, allow_pickle=False) as data:
-        seq, stat = data["seq"], data["stat"]
-    coords = pd.read_csv(sidecar, dtype=str, keep_default_na=False)
-    if not set(COORD_COLUMNS) <= set(coords):
-        legacy = [str(index) for index in range(6)]
-        if coords.columns.tolist() == legacy:
-            coords.columns = COORD_COLUMNS
-        else:
-            raise ValueError(f"Coordinate sidecar lacks required columns: {sidecar}")
-    if len(coords) != len(seq) or len(seq) != len(stat):
-        raise ValueError(f"Row mismatch for {path}: coords={len(coords)} seq={len(seq)} stat={len(stat)}")
-    for start in range(0, len(seq), chunk_size):
-        stop = start + chunk_size
-        yield coords.iloc[start:stop][COORD_COLUMNS].reset_index(drop=True), seq[start:stop], stat[start:stop]
 
 
 def hdf5_batches(path, chunk_size):
@@ -76,8 +56,7 @@ def hdf5_batches(path, chunk_size):
 
 def step6_frame(coords, seq, stat, source):
     rows = len(coords)
-    if (seq.shape != (rows, 9, 4) or stat.ndim != 3
-            or stat.shape[:2] != (rows, 9) or stat.shape[2] < 6):
+    if seq.shape != (rows, 9, 4) or stat.shape != (rows, 9, 8):
         raise ValueError(f"Unexpected feature array shape in {source}")
     if (seq.dtype.kind not in "fiu" or not np.isfinite(seq).all()
             or not np.isin(seq, [0, 1]).all() or not (seq.sum(axis=2) == 1).all()):
@@ -112,11 +91,9 @@ def merge(input_dir, output, chunk_size=10000):
     input_dir, output = Path(input_dir), Path(output)
     if chunk_size < 1:
         raise ValueError("Chunk size must be positive")
-    files = sorted([*input_dir.glob("split*.npz"), *input_dir.glob("split*.h5")])
+    files = sorted(input_dir.glob("split*.h5"))
     if not files:
-        raise RuntimeError(f"No NPZ or HDF5 feature files found in {input_dir}")
-    if len({path.stem for path in files}) != len(files):
-        raise ValueError("Both NPZ and HDF5 exist for the same split; select one to avoid duplicate rows")
+        raise RuntimeError(f"No HDF5 feature files found in {input_dir}")
     if output.exists():
         raise FileExistsError(f"Step6 output already exists: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -126,8 +103,7 @@ def merge(input_dir, output, chunk_size=10000):
     try:
         with temp.open("w", newline="", encoding="utf-8") as handle:
             for path in files:
-                batches = hdf5_batches(path, chunk_size) if path.suffix == ".h5" else npz_batches(path, chunk_size)
-                for coords, seq, stat in batches:
+                for coords, seq, stat in hdf5_batches(path, chunk_size):
                     frame = step6_frame(coords, seq, stat, path)
                     frame.to_csv(handle, index=False, header=total == 0)
                     total += len(frame)

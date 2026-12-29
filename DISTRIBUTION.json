@@ -1,9 +1,9 @@
 {
   "profile": "source",
   "nanoremix_version": "0.3.1",
-  "packaging_date": "20261105",
+  "packaging_date": "20261229",
   "source_repository": "https://github.com/iris982022/nanoremix_tool_ENG_modified",
-  "source_repository_state_at_packaging": "Independent English-language distribution of NanoRemix v0.3.1, using the original v0.3.0 model assets.",
+  "source_repository_state_at_packaging": "NanoRemix v0.3.1 source distribution with RNA004 HDF5 preprocessing and pretrained model downloads.",
   "project_file_count": 103,
   "source_zip_contains_project_files": 103,
   "pretrained_weights_included": false,
@@ -13,6 +13,6 @@
   "web_upload_stores_archive_without_extracting": true,
   "compact_package_note": "English README, user guide, quick references for models, input formats and common CLI options, and preprocessing commands. The five route-specific model ZIPs are distributed as Release assets.",
   "source_archive": "NanoRemix_GitHub_source.zip",
-  "documentation_update": "The README shows the model overview, overall workflow and modification coverage separately. The quick start summarizes preprocessing by kit and links to the full commands.",
+  "documentation_update": "The README presents the RNA002 and RNA004 workflows with input requirements, commands and output formats.",
   "model_release": "https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/tag/v0.3.1"
 }

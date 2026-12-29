@@ -1,6 +1,6 @@
 <h1><img src="docs/figures/pore.svg" width="42" height="42" align="middle" alt=""> NanoRemix User Guide</h1>
 
-This English edition uses NanoRemix v0.3.1 and the original published v0.3.0 weights. For a first run, [install the CLI](README.md#4-quick-start) and try the [two-read example](README.md#two-read-example). The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
+For a first run, [install NanoRemix](README.md#4-quick-start) and try the [two-read example](README.md#two-read-example). The workflow below starts with FAST5 or POD5. If you already have a prepared feature table or compatible probabilities, start at [Prepare the input table](#3-prepare-the-input-table).
 
 1. [Choose a model and evidence route](#1-choose-a-model-and-evidence-route)
 2. [Preprocess raw reads](#preprocess-raw-reads)
@@ -67,8 +67,8 @@ Keep the Step4 `id` to [join reference coordinates](docs/guide_20261104/PREPROCE
 2. Align the reads to the matching reference with `dorado aligner`.
 3. Keep primary mapped alignments with MAPQ ≥ 10 using `samtools view -F 2308 -q 10`.
 4. Sort by coordinate and index the BAM with `samtools sort` and `samtools index`.
-5. Extract 9-mer signal features with **Remora** and `feature_extraction_rna004.py`. Use `--output-format hdf5` to write each read immediately into `splitN.h5`. This mode requires `h5py>=3.8,<4` in the Remora environment. Candidate regions specify zero-based, half-open intervals of 9-mer start positions. Keep `--kmer 9 --step 1` for NanoRemix.
-6. Convert the HDF5 files into the **Step6** CSV with `merge_step6.py`. The merger also accepts the original `splitN.npz` and matching `splitN.csv` pairs. [Commands and output formats](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6)
+5. Extract 9-mer signal features with **Remora** and `feature_extraction_rna004.py`, which writes each read into `splitN.h5` with its coordinates. Install `h5py>=3.8,<4` in the Remora environment. Candidate regions specify zero-based, half-open intervals of 9-mer start positions. Use `--kmer 9 --step 1` and reads longer than 500 nt.
+6. Convert the HDF5 files into the **Step6** CSV with `merge_step6.py`. Each row contains read/reference identity, coordinates, strand, a 9-mer sequence and 36 signal values. [Commands and file formats](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6)
 
 Convert the positive-strand Step6 table to a 17 nt context and 36 signal values per candidate. The zero-based center is `ref_start + 4`.
 

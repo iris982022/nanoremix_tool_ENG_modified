@@ -7,8 +7,8 @@
   "files": [
     {
       "path": ".github/workflows/tests.yml",
-      "bytes": 1442,
-      "sha256": "7b82e6af9e3e15d56096509b9fccabbaa41ea0e84130be0c98fb44793305141c"
+      "bytes": 1534,
+      "sha256": "0d4dd84df81f1d6cdc319c9d246c4adff513f416b86add99a011618b11789f64"
     },
     {
       "path": ".gitignore",
@@ -17,8 +17,8 @@
     },
     {
       "path": "DISTRIBUTION.json",
-      "bytes": 1256,
-      "sha256": "0fedf419816fb640ae41feef559befca6685120085bd5fb8ec0ab32a326cf3c9"
+      "bytes": 1187,
+      "sha256": "c04e423af12881dc137a37210f1dd3ed386a4704434941e4034c5a6bc14cd42b"
     },
     {
       "path": "LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 18918,
-      "sha256": "1349a317dc76db1e9803eef921e75306b05e95406646aba91d1aac6a63246d70"
+      "bytes": 18182,
+      "sha256": "312a98882c4d301aa2d1af72547bae561d5919d2b5b7e48c79e97397de69c81c"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 23229,
-      "sha256": "76a49a62ad3b11aa1f2cda3a46d3aa99ea0c4375d6d52b31a052d9c3f5a745ce"
+      "bytes": 23152,
+      "sha256": "c5f254b84a8844a7dccd60c250508d25f5afc5fd26ff4b1f9b2e365662eac1ee"
     },
     {
       "path": "constraints-models.txt",
@@ -57,13 +57,13 @@
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
-      "bytes": 1316,
-      "sha256": "1e3047cb497785720b47491f5e3090a50e895cd67416a0a757953d62856a0f69"
+      "bytes": 1310,
+      "sha256": "77a12b993b2fe95b602015893451148f3128b6913a9e7b6271c34269465d73be"
     },
     {
       "path": "docs/MODELS.md",
-      "bytes": 2418,
-      "sha256": "2685527983cfcd106307d3446e82458b0fa1cfedd148abb97394ac11c69f57c7"
+      "bytes": 2364,
+      "sha256": "af0d7c5ea033480467a4be5261c8e3617e3ecafb85dd8dfe61629de94c2368bf"
     },
     {
       "path": "docs/OPTIONS.md",
@@ -122,13 +122,13 @@
     },
     {
       "path": "docs/guide_20261104/PREPROCESSING.md",
-      "bytes": 11348,
-      "sha256": "e648ae34df339c68930b783a1072f83eeee480704d42156cac52388b3f04ca63"
+      "bytes": 10731,
+      "sha256": "3ef1a9787aacde29029ebdca3ee007057cb4fca2f7d07bb5366118cdc834f7d3"
     },
     {
       "path": "docs/guide_20261104/examples/README.md",
-      "bytes": 1505,
-      "sha256": "9ae38ef611362ee534d32766caa750d43b74c7a0a0d1ab329f7462df887af463"
+      "bytes": 1498,
+      "sha256": "b3ba4b72b0f23d5317f3047f2210f4421ea82d29796bf0fee061c2605864ae39"
     },
     {
       "path": "docs/guide_20261104/examples/RNA002_both_probabilities.csv",
@@ -387,8 +387,8 @@
     },
     {
       "path": "tests/test_rna004_preprocessing.py",
-      "bytes": 13395,
-      "sha256": "00fcbd55f5677276ebb9475b87b5f4422b23aec1b6b5943b5e0a26943c83449b"
+      "bytes": 13309,
+      "sha256": "1194223328e6912a3fee83342e189ca105229fc5ea1892e4431bbdd880e5f809"
     },
     {
       "path": "tests/test_sequences.py",
@@ -412,8 +412,8 @@
     },
     {
       "path": "upstream_reference/README.md",
-      "bytes": 851,
-      "sha256": "5ff4ca05e6119e6b97d80c067d3ebf91f5f53f585fffde5bb56671f624e2dbac"
+      "bytes": 595,
+      "sha256": "1399f3c59ddb1638b329b063502fc86775f5b1e8960cd7225d8bb17b627e0be5"
     },
     {
       "path": "upstream_reference/RNA002/config.sh",
@@ -472,8 +472,8 @@
     },
     {
       "path": "upstream_reference/RNA004/preprocess_human_pipeline/03_features.sbatch",
-      "bytes": 1692,
-      "sha256": "2d186fec85d7076a0c53f090eccf1bbfe94ed1a968b62d64059c4ee3ecabbc00"
+      "bytes": 1753,
+      "sha256": "d2b8bd1d529a43172c9de285bf16c8e40ecf74f65a6e30a83555986046071e9e"
     },
     {
       "path": "upstream_reference/RNA004/preprocess_human_pipeline/config.sh",
@@ -482,8 +482,8 @@
     },
     {
       "path": "upstream_reference/RNA004/preprocess_human_pipeline/merge_step6.py",
-      "bytes": 7599,
-      "sha256": "99389b84b8225ba6f6fb3669793909faeeb3aad332d4ee1a15b7f426fd9a5cd5"
+      "bytes": 6260,
+      "sha256": "10494ed1ee0a57b10d1643a781c254c70b20b68739ba6e7616e82c938643b2c2"
     },
     {
       "path": "upstream_reference/RNA004/preprocess_human_pipeline/prepare_model_input.py",
@@ -492,13 +492,13 @@
     },
     {
       "path": "upstream_reference/RNA004/preprocess_pipeline/feature_extraction_rna004.py",
-      "bytes": 18082,
-      "sha256": "8f42a8e5537a9cdd056c3ec4fb6734b99be248c0cc7d37ef5fb0ac6e1f03fcf3"
+      "bytes": 15935,
+      "sha256": "c85b73c08062d160c742bd7fa0b4b3c21180a908eab2ce85f89ca50a23509ef6"
     },
     {
       "path": "upstream_reference/SOURCE_MAPPING.json",
-      "bytes": 6344,
-      "sha256": "9fbead249a137bec4cf9460416ea9b23d75297da87fa64526e40e5871562211c"
+      "bytes": 6463,
+      "sha256": "4d956c37f8fd7e09f73255638c70c687e9b28fc470da20e3ae74bc61f5053c12"
     },
     {
       "path": "verification/README.md",

@@ -67,19 +67,22 @@
     {
       "original_path": "/gpfs/work/bio/zhixingwu16/NanoRemix_fused_tool/validation_RNA004/preprocess_human_pipeline/03_features.sbatch",
       "bundled_path": "upstream_reference/RNA004/preprocess_human_pipeline/03_features.sbatch",
-      "bytes": 1692,
-      "sha256": "2d186fec85d7076a0c53f090eccf1bbfe94ed1a968b62d64059c4ee3ecabbc00",
-      "modified": false
+      "bytes": 1753,
+      "sha256": "d2b8bd1d529a43172c9de285bf16c8e40ecf74f65a6e30a83555986046071e9e",
+      "modified": true,
+      "original_bytes": 1692,
+      "original_sha256": "2d186fec85d7076a0c53f090eccf1bbfe94ed1a968b62d64059c4ee3ecabbc00",
+      "purpose": "Runs RNA004 HDF5 extraction and checks completion and feature-row counts."
     },
     {
       "original_path": "/gpfs/work/bio/zhixingwu16/NanoRemix_fused_tool/validation_RNA004/preprocess_human_pipeline/merge_step6.py",
       "bundled_path": "upstream_reference/RNA004/preprocess_human_pipeline/merge_step6.py",
-      "bytes": 7599,
-      "sha256": "99389b84b8225ba6f6fb3669793909faeeb3aad332d4ee1a15b7f426fd9a5cd5",
+      "bytes": 6260,
+      "sha256": "10494ed1ee0a57b10d1643a781c254c70b20b68739ba6e7616e82c938643b2c2",
       "modified": true,
       "original_bytes": 3014,
       "original_sha256": "42ade5a2d201c843563617d21d4d72a8682ca8a3713f349719cd5201f9713742",
-      "changes": "Added bounded HDF5 reading, validation and batch Step6 conversion while retaining legacy NPZ/CSV input."
+      "purpose": "Validates RNA004 HDF5 features and writes Step6 CSV in bounded batches."
     },
     {
       "original_path": "/gpfs/work/bio/zhixingwu16/NanoRemix_fused_tool/validation_RNA004/preprocess_human_pipeline/prepare_model_input.py",
@@ -91,12 +94,12 @@
     {
       "original_path": "/gpfs/work/bio/zhixingwu16/NanoRemix_fused_tool/validation_RNA004/preprocess_pipeline/feature_extraction_rna004.py",
       "bundled_path": "upstream_reference/RNA004/preprocess_pipeline/feature_extraction_rna004.py",
-      "bytes": 18082,
-      "sha256": "8f42a8e5537a9cdd056c3ec4fb6734b99be248c0cc7d37ef5fb0ac6e1f03fcf3",
+      "bytes": 15935,
+      "sha256": "c85b73c08062d160c742bd7fa0b4b3c21180a908eab2ce85f89ca50a23509ef6",
       "modified": true,
       "original_bytes": 13966,
       "original_sha256": "f84f2910e8d7130b781e3917bd3269176319c03f9a5c1e6e62fff78c709316b3",
-      "changes": "Added optional per-read HDF5 streaming, vectorized window assembly, read-ID filtering and single-file POD5 input while retaining NanoRemix signal statistics and orientation."
+      "purpose": "Extracts strand-oriented RNA004 9-mer features into per-read HDF5 datasets using vectorized window assembly."
     },
     {
       "original_path": "/gpfs/work/bio/zhixingwu16/NanoRemix_fused_tool/validation_RNA004/mouse_model_pipeline/add_splice_aware_context.py",

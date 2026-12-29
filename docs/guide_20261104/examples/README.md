@@ -10,7 +10,7 @@ Use these artificial inputs to check file formats and try the CLI.
 | [`RNA002_both_probabilities.csv`](RNA002_both_probabilities.csv) and [`RNA004_both_probabilities.csv`](RNA004_both_probabilities.csv) | Multi precomputed probabilities with both branches' complete class axes |
 | [`RNA002_step4.tsv`](RNA002_step4.tsv) | RNA002 Step4 input for `prepare` |
 | [`RNA004_step6_positive.csv`](RNA004_step6_positive.csv) | Positive-strand RNA004 Step6 input for `prepare` |
-| [`RNA004_step6_negative_limitation.csv`](RNA004_step6_negative_limitation.csv) | Negative-strand fixture for testing the legacy converter's rejection |
+| [`RNA004_step6_negative_limitation.csv`](RNA004_step6_negative_limitation.csv) | Negative-strand fixture for testing the converter's rejection |
 | [`contexts.fa`](contexts.fa) | Reference sequences matching the example identities and zero-based centers |
 
 [Input formats](../../INPUTS.md) · [Prediction examples](../../../USER_GUIDE.md#run-predictions)

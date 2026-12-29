@@ -67,7 +67,7 @@ For each 5-mer (RNA002) or 9-mer (RNA004), NanoRemix uses four signal features. 
 
 ## 4.1 Install and check the environment
 
-Download pretrained model packages from [this repository's v0.3.1 release](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/tag/v0.3.1). The packages retain the original v0.3.0 model weights and checksums.
+Download pretrained model packages and their checksum list from [the model release](https://github.com/iris982022/nanoremix_tool_ENG_modified/releases/tag/v0.3.1).
 
 Use Python 3.10 or 3.11. After installation, run commands from the repository root with a fresh output path each time.
 
@@ -148,10 +148,14 @@ Start with the table for your kit. If you already have a Step4 or Step6 file, [c
 | 2 | **Dorado** · `aligner` | Basecalled BAM and the matching reference FASTA | Reference-aligned BAM |
 | 3 | **SAMtools** · `view -F 2308 -q 10` | Aligned BAM | Primary mapped alignments with MAPQ ≥ 10 |
 | 4 | **SAMtools** · `sort` and `index` | Filtered alignments | `aligned/split0_sorted.bam` and its `.bam.bai` index |
-| 5 | [**RNA004 feature extractor**](upstream_reference/RNA004/preprocess_pipeline/feature_extraction_rna004.py) with **Remora** | POD5, indexed BAM, candidate regions and the 9-mer level table | `features/split0.h5` when using `--output-format hdf5` |
+| 5 | [**RNA004 feature extractor**](upstream_reference/RNA004/preprocess_pipeline/feature_extraction_rna004.py) with **Remora** | POD5, indexed BAM, candidate regions and the 9-mer level table | `features/split0.h5` with read-level features and coordinates |
 | **6** | [**Step6 merger**](upstream_reference/RNA004/preprocess_human_pipeline/merge_step6.py) | `features/split*.h5` | **`step6/data_df.csv`** with 9-mer features and coordinates |
 
-**Extract and merge.** Run these commands from the repository root in your Remora environment, with `h5py>=3.8,<4` installed. Replace `run004` with your run directory. POD5 files can be under `run004/pod5/split0/` or in `run004/pod5/split0.pod5`. The candidate CSV must contain `seqnames,start,end,strand`, using zero-based, half-open intervals of 9-mer start positions. Use the same reference for alignment and candidate coordinates. Keep `--kmer 9 --step 1` so the next conversion can assemble nine consecutive overlapping windows.
+Run the following commands from the repository root after steps 1–4, using your Remora environment with `h5py>=3.8,<4` installed. Replace `run004` with your run directory.
+
+- Store POD5 files under `pod5/split0/` or in `pod5/split0.pod5`. The aligned BAM must be `aligned/split0_sorted.bam` with a matching `.bam.bai` index.
+- Supply `seqnames,start,end,strand` in the candidate CSV. The zero-based, half-open intervals enumerate 9-mer start positions on the same reference used for alignment.
+- Use `--kmer 9 --step 1` to retain the consecutive windows needed for model input. Reads must be longer than 500 nt.
 
 ```bash
 python upstream_reference/RNA004/preprocess_pipeline/feature_extraction_rna004.py \
@@ -159,20 +163,16 @@ python upstream_reference/RNA004/preprocess_pipeline/feature_extraction_rna004.p
   --reg run004/candidate_kmer_start_regions.csv \
   --level upstream_reference/RNA004/assets/9mer_levels_v1.txt \
   --output run004/features --splits 0 --kmer 9 --step 1 \
-  --resquiggle True --output-format hdf5
+  --resquiggle True
 
 python upstream_reference/RNA004/preprocess_human_pipeline/merge_step6.py \
   --input-dir run004/features --output run004/step6/data_df.csv \
   --chunk-size 10000
 ```
 
-**What changed.** HDF5 mode writes each read immediately, storing `seq`, `stat`, `level`, `bse` and `start` together with its read, reference and strand metadata. It needs no separate coordinate CSV. Window assembly uses NumPy array operations. The signal-statistic definitions, coordinate rules and filter excluding reads of 500 nt or less are preserved.
+Each `splitN.h5` stores features and coordinates together. The merger writes one Step6 CSV containing read/reference identity, coordinates, strand, the 9-mer sequence and **36 signal values** per row. Pass `step6/data_df.csv` to [`nanoremix prepare`](#prepared-table) in Section 4.2.3. Use a fresh feature directory and output filename for each run.
 
-Omitting `--output-format` keeps the original `splitN.npz` and `splitN.csv` output. The updated merger accepts HDF5 and NPZ/CSV, and rejects duplicate formats for the same split. Use a fresh feature directory and a new Step6 output filename for each run.
-
-**The next input stays a Step6 table.** The merger writes `read_id`, `ref_name`, `ref_start`, `ref_end`, `kmer_length`, `strand`, `sequence_input` and 36 signal columns. Each position 1–9 has `mean_outputN`, `std_outputN`, `median_outputN` and `length_outputN`, with `length` taken from dwell. Pass this CSV to [`nanoremix prepare`](#prepared-table) in Section 4.2.3. Its current RNA004 converter requires explicit `+` strands and one reference per read.
-
-[Full preprocessing commands, HDF5 layout and compatibility details](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6)
+[Full preprocessing commands and file formats](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6)
 
 <br>
 

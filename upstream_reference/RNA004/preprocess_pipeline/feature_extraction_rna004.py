@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Extract RNA004 features with optional per-read HDF5 streaming."""
+"""Extract RNA004 9-mer signal features into per-read HDF5 datasets."""
 
 from __future__ import annotations
 
 import argparse
 from collections import Counter
-from contextlib import ExitStack
 import json
 from pathlib import Path
 import sys
@@ -15,9 +14,6 @@ import pandas as pd
 import tqdm
 
 
-COORD_COLUMNS = [
-    "read_id", "ref_name", "ref_start", "ref_end", "kmer_length", "strand"
-]
 STAT_COLUMNS = ["mean", "sd", "dwell", "min", "q1", "median", "q3", "max"]
 HDF5_SCHEMA = "nanoremix.rna004.features.v1"
 
@@ -215,16 +211,6 @@ def iter_read_features(pod5_reader, bam_reader, read_ids, counts):
     print("read_counts " + " ".join(f"{key}={counts[key]}" for key in sorted(counts)))
 
 
-def iterate_pod5(pod5_reader, bam_reader, read_ids):
-    """Retain the original aggregation API for callers requesting NPZ arrays."""
-    aggregate = [[], [], [], [], []]
-    counts = Counter()
-    for values in iter_read_features(pod5_reader, bam_reader, read_ids, counts):
-        for destination, source in zip(aggregate, values):
-            destination.extend(source)
-    return (*aggregate, counts)
-
-
 def write_hdf5_read(reads, number, values):
     """Store arrays and reference identity together using a path-safe group ID."""
     sequences, stats, levels, errors, coordinates = values
@@ -273,8 +259,7 @@ def find_pod5_files(directory, split):
 
 
 def iterate_split(split):
-    output_format = FLAGS.output_format
-    h5py = require_h5py() if output_format == "hdf5" else None
+    h5py = require_h5py()
     bam_path = Path(FLAGS.bam) / f"{split}_sorted.bam"
     if not bam_path.is_file() or not Path(str(bam_path) + ".bai").is_file():
         raise FileNotFoundError(f"Missing indexed BAM: {bam_path}")
@@ -294,74 +279,52 @@ def iterate_split(split):
     pod5_files = find_pod5_files(FLAGS.pod5_dir, split)
     output_dir = Path(FLAGS.output)
     output_dir.mkdir(parents=True, exist_ok=True)
-    suffixes = (".h5",) if h5py else (".npz", ".csv")
-    targets = [output_dir / f"{split}{suffix}" for suffix in suffixes]
-    temps = [output_dir / f".{split}{suffix}.{FLAGS.run_id}.tmp" for suffix in suffixes]
-    for path in [*targets, *temps]:
+    target = output_dir / f"{split}.h5"
+    temp = output_dir / f".{split}.h5.{FLAGS.run_id}.tmp"
+    for path in (target, temp):
         if path.exists():
             raise FileExistsError(f"Refusing to overwrite feature output: {path}")
-    aggregate = None if h5py else [[], [], [], [], []]
     total_counts = Counter()
     written_reads = 0
     try:
-        with ExitStack() as stack:
-            if h5py:
-                store = stack.enter_context(h5py.File(temps[0], "x"))
-                store.attrs.update(schema=HDF5_SCHEMA, complete=False, kmer_length=FLAGS.kmer,
-                                   coordinate_system="0-based-half-open",
-                                   stat_columns=json.dumps(STAT_COLUMNS), sequence_columns="ACGT")
-                reads = store.create_group("reads")
+        with h5py.File(temp, "x") as store:
+            store.attrs.update(schema=HDF5_SCHEMA, complete=False, kmer_length=FLAGS.kmer,
+                               coordinate_system="0-based-half-open",
+                               stat_columns=json.dumps(STAT_COLUMNS), sequence_columns="ACGT")
+            reads = store.create_group("reads")
             for pod5_path in tqdm.tqdm(pod5_files, desc=split):
                 with pod5.DatasetReader(pod5_path) as pod5_reader:
                     read_ids = set(pod5_reader.read_ids).intersection(bam_read_ids)
                     if FLAGS.read_ids is not None:
                         read_ids.intersection_update(FLAGS.read_ids)
                     for values in iter_read_features(pod5_reader, bam_reader, sorted(read_ids, key=str), total_counts):
-                        if h5py:
-                            if write_hdf5_read(reads, written_reads, values):
-                                written_reads += 1
-                        else:
-                            for destination, source in zip(aggregate, values):
-                                destination.extend(source)
+                        if write_hdf5_read(reads, written_reads, values):
+                            written_reads += 1
             if not total_counts["feature_rows"]:
                 raise RuntimeError(f"Feature extraction produced zero rows for {split}")
-            if h5py:
-                store.attrs.update(feature_rows=total_counts["feature_rows"], read_count=written_reads,
-                                   read_counts=json.dumps(dict(total_counts)), complete=True)
-            else:
-                if any(len(values) != total_counts["feature_rows"] for values in aggregate):
-                    raise RuntimeError(f"Feature array row-count mismatch for {split}")
-                with temps[0].open("xb") as handle:
-                    np.savez(handle, **{name: np.asarray(values) for name, values in
-                                       zip(("seq", "stat", "level", "bse"), aggregate[:4])})
-                pd.DataFrame(aggregate[4], columns=COORD_COLUMNS).to_csv(temps[1], index=False)
-        for temp, target in zip(temps, targets):
-            temp.replace(target)
+            store.attrs.update(feature_rows=total_counts["feature_rows"], read_count=written_reads,
+                               read_counts=json.dumps(dict(total_counts)), complete=True)
+        temp.replace(target)
     finally:
-        for temp in temps:
-            if temp.exists():
-                temp.unlink()
+        if temp.exists():
+            temp.unlink()
     print(
         f"split={split} feature_rows={total_counts['feature_rows']} "
-        f"read_errors={total_counts['read_error']} output={targets[0]}"
+        f"read_errors={total_counts['read_error']} output={target}"
     )
 
 
 def parse_args(argv):
-    parser = argparse.ArgumentParser("extract RNA004 event-signal features")
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pod5_dir", required=True)
     parser.add_argument("--bam", required=True)
     parser.add_argument("--reg", required=True)
     parser.add_argument("--level", required=True)
     parser.add_argument("-o", "--output", required=True)
-    parser.add_argument("-t", "--threads", type=int, default=1,
-                        help="Compatibility option; extraction processes splits sequentially")
     parser.add_argument("--splits", nargs="+", required=True)
     parser.add_argument("--kmer", type=int, default=9)
     parser.add_argument("--step", type=int, default=1)
-    parser.add_argument("--output-format", choices=["npz", "hdf5"], default="npz",
-                        help="hdf5 writes each read immediately and bounds feature memory per read")
-    parser.add_argument("--read-ids", "--read_ids", type=Path,
+    parser.add_argument("--read-ids", type=Path,
                         help="Optional text file with one read ID per line")
     parser.add_argument(
         "--resquiggle",
@@ -370,8 +333,8 @@ def parse_args(argv):
     )
     parser.add_argument("--run-id", default="manual")
     parsed = parser.parse_args(argv)
-    if parsed.kmer < 1 or parsed.step < 1 or parsed.threads < 1:
-        parser.error("--kmer, --step, and --threads must be positive")
+    if parsed.kmer < 1 or parsed.step < 1:
+        parser.error("--kmer and --step must be positive")
     return parsed
 
 

@@ -118,7 +118,7 @@ nanoremix predict --input /path/to/sample002.prepared_with_coordinates.csv \
 
 # 3. RNA004 POD5 to Step6
 
-This template uses Dorado 1.3.0 with `rna004_130bps_hac@v5.2.0` and ont-remora 3.3.0. Install `h5py>=3.8,<4` in the Remora environment for HDF5 streaming. Organize POD5 files under `pod5/split0/`. The extractor also accepts a single `pod5/split0.pod5` file. For multiple splits, repeat the extraction for each split before merging. Use the same reference for the aligner, regions and any later FASTA context extraction.
+This template uses Dorado 1.3.0 with `rna004_130bps_hac@v5.2.0` and ont-remora 3.3.0. Install `h5py>=3.8,<4` in the Remora environment. Organize POD5 files under `pod5/split0/`. For multiple splits, repeat the extraction for each split before merging. Use the same reference for the aligner, regions and any later FASTA context extraction.
 
 ```bash
 set -euo pipefail
@@ -156,8 +156,8 @@ samtools index "$TASK004_RUN/aligned/split0_sorted.bam"
 "$TASK004_PY" "$TASK004_FEATURE" \
   --pod5_dir "$TASK004_RUN/pod5" --bam "$TASK004_RUN/aligned" \
   --reg "$TASK004_REGIONS" --level "$TASK004_LEVELS" \
-  --output "$TASK004_RUN/features" --threads 8 --run-id sample004 \
-  --splits 0 --kmer 9 --step 1 --resquiggle True --output-format hdf5
+  --output "$TASK004_RUN/features" --run-id sample004 \
+  --splits 0 --kmer 9 --step 1 --resquiggle True
 
 "$TASK004_PY" "$TASK004_MERGE" --input-dir "$TASK004_RUN/features" \
   --output "$TASK004_RUN/step6/data_df.csv" --chunk-size 10000
@@ -167,7 +167,7 @@ Regions are a CSV with `seqnames,start,end,strand`. The zero-based interval `[st
 
 **Feature output and memory use**
 
-The HDF5 mode writes `features/split0.h5`. Each read is written as soon as its windows are extracted, keeping feature memory proportional to read size. Candidate indexes, read-ID sets and the BAM/POD5 indexes still consume memory. Window assembly uses NumPy array operations while retaining the existing signal statistics, coordinate rules, read-length filter and strand orientation. Actual runtime depends on read length, candidate coverage, Remora and storage performance.
+The extractor writes `features/split0.h5`. Each read is written as soon as its windows are extracted, keeping feature memory proportional to read size. Candidate indexes, read-ID sets and the BAM/POD5 indexes still consume memory. Actual runtime depends on read length, candidate coverage, Remora and storage performance.
 
 The file contains a `reads` group with numbered subgroups. Each subgroup stores `read_id`, `ref_name`, `strand` and `kmer_length` as attributes. Its datasets are
 
@@ -181,11 +181,9 @@ The file contains a `reads` group with numbered subgroups. Each subgroup stores 
 
 Read and reference names are attributes, so names containing `/` do not create unintended groups. Root attributes record the NanoRemix schema, column order, coordinate convention, completion state and row counts. Coordinates are embedded in HDF5, so this mode needs no coordinate CSV sidecar. This schema is produced by the NanoRemix extractor. An external HDF5 file needs the same schema and metadata before this merger can read it.
 
-`merge_step6.py` reads HDF5 in batches controlled by `--chunk-size`, validates the schema and arrays, and writes the same Step6 columns as the NPZ route. It selects mean, sd, median and dwell as `mean_outputN`, `std_outputN`, `median_outputN` and `length_outputN`. The downstream `nanoremix prepare` and prediction commands stay the same.
+`merge_step6.py` reads HDF5 in batches controlled by `--chunk-size`, validates the schema and arrays, and writes the Step6 CSV. It selects mean, sd, median and dwell as `mean_outputN`, `std_outputN`, `median_outputN` and `length_outputN` for positions 1–9. The CSV contains these 36 signal columns alongside `read_id`, `ref_name`, `ref_start`, `ref_end`, `kmer_length`, `strand` and `sequence_input`.
 
-Omitting `--output-format` keeps the NPZ/CSV output used by the historical Slurm template. An explicit `--output-format npz` does the same. Each NPZ needs its matching CSV. The merger accepts both formats across different splits, and rejects two formats with the same split name to prevent duplicate rows. Use a fresh feature directory and a new Step6 output filename for each run.
-
-`--read-ids read_ids.txt` optionally limits extraction to the listed read IDs, one per line. The alias `--read_ids` is also accepted. The existing filter still excludes reads of 500 nt or less. `--threads` remains a compatibility parameter. This script processes reads and splits sequentially, so changing it does not start parallel workers.
+Use a fresh feature directory and a new Step6 output filename for each run. To extract from an existing single-file split, place it at `pod5/split0.pod5`. `--read-ids read_ids.txt` optionally limits extraction to the listed read IDs, one per line. Reads of 500 nt or less are excluded. Reads and splits are processed sequentially.
 
 <br>
 
@@ -198,4 +196,4 @@ nanoremix prepare --input /path/to/positive_step6.csv \
   --chemistry RNA004 --format step6 --output prepared004.csv
 ```
 
-The legacy converter rejects negative and mixed strands. The historical `prepare_model_input.py` and `add_splice_aware_context.py` scripts were designed around known catalogs and truth labels. A validated adapter for other samples must preserve candidate identity and orient the 17 nt context and signal slots together. If 81 nt context crosses a splice junction, use a matching transcript or verified CIGAR-derived path. [Known limitations](../KNOWN_LIMITATIONS.md) · [Prediction commands](../../USER_GUIDE.md#run-predictions)
+The converter rejects negative and mixed strands. The catalog-specific `prepare_model_input.py` and `add_splice_aware_context.py` scripts assume known annotations and truth labels. An adapter for other samples must preserve candidate identity and orient the 17 nt context and signal slots together. If 81 nt context crosses a splice junction, use a matching transcript or verified CIGAR-derived path. [Known limitations](../KNOWN_LIMITATIONS.md) · [Prediction commands](../../USER_GUIDE.md#run-predictions)
