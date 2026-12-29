@@ -18,7 +18,7 @@
     {
       "path": "DISTRIBUTION.json",
       "bytes": 1187,
-      "sha256": "c04e423af12881dc137a37210f1dd3ed386a4704434941e4034c5a6bc14cd42b"
+      "sha256": "bd3a0fb5a07418a86854014ae3864314ff834793a8b75c1da4bdafabee669e81"
     },
     {
       "path": "LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12149,
-      "sha256": "78f2b6c285baf1639b065af3d56e714508907e14fdf9f3b2ee02952a3a968c5b"
+      "bytes": 12301,
+      "sha256": "b2c6d20e0962318b2ba88fd630d0669e3e888f516631916e932853365135af8a"
     },
     {
       "path": "SECURITY.md",
@@ -122,8 +122,8 @@
     },
     {
       "path": "docs/guide_20261104/PREPROCESSING.md",
-      "bytes": 11381,
-      "sha256": "9f3432bba120a82b3789f730efece063fef6d159f948d0847299c1296dc2d94c"
+      "bytes": 14436,
+      "sha256": "8848c6a182b70c91f2fae26784b28402d49f3943dc471206fc29918fe64e40dc"
     },
     {
       "path": "docs/guide_20261104/examples/README.md",
@@ -356,6 +356,11 @@
       "sha256": "e3ccc1455f4edeac98d4b4e13c7991f0e6f619f9b1dd73cae76dfe2991779491"
     },
     {
+      "path": "tests/test_directrm_conversion.py",
+      "bytes": 8329,
+      "sha256": "f1de8e001d7f54f3866f7cf36526809ea01b30486c530fc0e1f9e120815b78a4"
+    },
+    {
       "path": "tests/test_documented_examples.py",
       "bytes": 6873,
       "sha256": "8f985711a94a4ce4fe4944216a1038793359ec11e8ea06eb148e8313c8b5174b"
@@ -382,8 +387,8 @@
     },
     {
       "path": "tests/test_release_package.py",
-      "bytes": 3648,
-      "sha256": "1f9035464f4ce26578ca5d8c39bdeef60e0cd05bd89953cd29730e2f64f3a3dd"
+      "bytes": 3767,
+      "sha256": "5fcbb223a3c2ff85da8e26e2d69406205aceeef2fd0ff2c41c8dae4e6069706d"
     },
     {
       "path": "tests/test_rna004_preprocessing.py",
@@ -399,6 +404,11 @@
       "path": "tools/build_source_release.py",
       "bytes": 5223,
       "sha256": "c5fc1160ce5f58d9c0e607fef8ca303b40744b4c353e899fe9251780984fbfa7"
+    },
+    {
+      "path": "tools/convert_directrm_hdf5.py",
+      "bytes": 10020,
+      "sha256": "8bc110495aff989baced96167894fcb9a3276bc5fd3a002e9e6a58723bcb6cdc"
     },
     {
       "path": "tools/smoke_installed.py",

@@ -128,6 +128,8 @@ python upstream_reference/RNA004/preprocess_human_pipeline/merge_step6.py \
 
 Step6 contains read/reference identity, coordinates, strand, the 9-mer sequence and **36 signal values per row**. Continue with 4.2.3. [Full RNA004 commands and formats](docs/guide_20261104/PREPROCESSING.md#3-rna004-pod5-to-step6)
 
+Already have DirectRM HDF5 features? [Convert them locally](docs/guide_20261104/PREPROCESSING.md#31-reuse-directrm-hdf5-locally) before running Step6.
+
 <a id="prepared-table"></a>
 <a id="423-prepared-table"></a>
 

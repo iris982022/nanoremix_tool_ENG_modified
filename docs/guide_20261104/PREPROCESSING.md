@@ -185,6 +185,33 @@ Read and reference names are attributes, so names containing `/` do not create u
 
 Use a fresh feature directory and a new Step6 output filename for each run. To extract from an existing single-file split, place it at `pod5/split0.pod5`. `--read-ids read_ids.txt` optionally limits extraction to the listed read IDs, one per line. Reads of 500 nt or less are excluded. Reads and splits are processed sequentially.
 
+## 3.1 Reuse DirectRM HDF5 locally
+
+If DirectRM has already extracted features, run [`convert_directrm_hdf5.py`](../../tools/convert_directrm_hdf5.py) on the computer holding the HDF5 files, then run the same NanoRemix Step6 merger. Conversion needs only NumPy and h5py; it needs no POD5, BAM, Remora, GPU or scheduler. The Step6 merger also needs pandas. Run these commands from the repository root:
+
+```bash
+python -m pip install 'numpy>=1.24,<3' 'pandas>=2,<3' 'h5py>=3.8,<4'
+
+python tools/convert_directrm_hdf5.py \
+  --input directrm_features/split0.h5 \
+  --output run004/converted_features/split0.h5
+
+python upstream_reference/RNA004/preprocess_human_pipeline/merge_step6.py \
+  --input-dir run004/converted_features --output run004/step6/data_df.csv
+```
+
+Repeat conversion for each split using its own `splitN.h5` output name, then merge the converted files together. Keep DirectRM originals and converted files in separate directories. Continue with [Step6 preparation](#4-convert-step6-and-prepare-fusion-inputs).
+
+The supported DirectRM layout is `<reference>:<strand>/<read_id>/{seq,stat,level,bse,start}`, produced with `--ref_type genome`. It uses ACGT one-hot sequence and `stat` columns ordered as mean, sd, dwell, min, q1, median, q3, max. The converter copies all five datasets without recalculating, normalizing or rounding their values. It adds the NanoRemix groups and metadata required by Step6. This supports the supplied DirectRM format; arbitrary external HDF5 schemas are not inferred.
+
+- DirectRM extraction must use **`--kmer 9 --step 1`** and cover the nine consecutive windows needed for each target. Conversion cannot recover windows omitted by `--step 5`, insufficient candidate coverage or extraction errors. It refuses an input with no complete model context.
+- Current `nanoremix prepare` accepts only positive strands. Conversion rejects negative-strand reads by default; add **`--positive-only`** to explicitly exclude them. Their count appears in the conversion report.
+- For DirectRM `--ref_type transcriptome`, add **`--ref-type transcriptome --strand +`** only after verifying that the input alignments are positive. These files do not store strand, so the converter cannot determine it from HDF5 alone.
+
+The JSON report includes exported reads, feature rows, complete model contexts and excluded negative reads. Reads without a complete context remain in HDF5 and Step6 but do not produce model candidates. No read-length filter is applied because the original read length is not stored in this format. Conversion preserves the extracted data and does not reproduce other filtering or corrections in the NanoRemix extractor.
+
+Use a new output file. The converter reads and writes at most `--chunk-size` windows per batch (default 10000), plus read identifiers and small overlap buffers. Allow disk space for the converted HDF5 as well as the later Step6 CSV. Actual time and storage depend on file size and disk speed; conversion has been tested with artificial HDF5 data, not a real-data performance benchmark.
+
 <br>
 
 # 4. Convert Step6 and prepare fusion inputs
