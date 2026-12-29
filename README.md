@@ -148,7 +148,7 @@ Start with the table for your kit. If you already have a Step4 or Step6 file, [c
 | 2 | **Dorado** · `aligner` | Reads aligned to the matching reference |
 | 3 | **SAMtools** · `view -F 2308 -q 10` | Primary mapped alignments with MAPQ ≥ 10 |
 | 4 | **SAMtools** · `sort` and `index` | Coordinate-sorted BAM and its index |
-| 5 | **Remora** via `feature_extraction_rna004.py` | 9-mer signal features and matching coordinates |
+| 5 | **Remora** via `feature_extraction_rna004.py` | 9-mer signal features and coordinates, with per-read HDF5 streaming available |
 | **6** | `merge_step6.py` | **Step6 CSV** with 9-mer features and coordinates |
 
 <br>

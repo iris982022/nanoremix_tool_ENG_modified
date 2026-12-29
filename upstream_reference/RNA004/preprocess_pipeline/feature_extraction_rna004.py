@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
-"""Extract strand-oriented RNA004 9-mer signal features at candidate sites."""
+"""Extract RNA004 features with optional per-read HDF5 streaming."""
 
 from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import ExitStack
+import json
 from pathlib import Path
 import sys
 
 import numpy as np
 import pandas as pd
-import pod5
 import tqdm
-from remora import io, refine_signal_map, util
 
 
 COORD_COLUMNS = [
     "read_id", "ref_name", "ref_start", "ref_end", "kmer_length", "strand"
 ]
+STAT_COLUMNS = ["mean", "sd", "dwell", "min", "q1", "median", "q3", "max"]
+HDF5_SCHEMA = "nanoremix.rna004.features.v1"
 
 
 def extract_base_call_error(io_read):
@@ -166,42 +168,27 @@ def extract_kmer_features(io_read):
             array[::-1] for array in arrays
         )
 
-    sequences, stats, levels, errors, coordinates = [], [], [], [], []
-    for start in starts:
-        offset = int(start) - io_read.ref_reg.start
-        stop = offset + kmer_size
-        kmer_arrays = [
-            sequence[offset:stop],
-            signal_stats[offset:stop],
-            model_levels[offset:stop],
-            basecall_errors[offset:stop],
-        ]
-        if any(len(array) != kmer_size for array in kmer_arrays):
-            raise ValueError(f"Incomplete k-mer window for {io_read.read_id} at {start}")
-        if is_reverse:
-            kmer_arrays = [array[::-1] for array in kmer_arrays]
-        if np.isnan(kmer_arrays[1]).any():
-            continue
-        sequences.append(kmer_arrays[0])
-        stats.append(kmer_arrays[1])
-        levels.append(kmer_arrays[2])
-        errors.append(kmer_arrays[3])
-        coordinates.append(
-            [
-                io_read.read_id,
-                io_read.ref_reg.ctg,
-                int(start),
-                int(start) + kmer_size,
-                kmer_size,
-                io_read.ref_reg.strand,
-            ]
-        )
-    return sequences, stats, levels, errors, coordinates
+    offsets = starts - io_read.ref_reg.start
+
+    def windows(array):
+        view = np.lib.stride_tricks.sliding_window_view(array, kmer_size, axis=0)
+        selected = np.moveaxis(view, -1, 1)[offsets]
+        return selected[:, ::-1] if is_reverse else selected
+
+    sequences, stats, levels, errors = (
+        windows(array) for array in (sequence, signal_stats, model_levels, basecall_errors)
+    )
+    valid = ~np.isnan(stats).any(axis=(1, 2))
+    coordinates = [
+        [io_read.read_id, io_read.ref_reg.ctg, int(start), int(start) + kmer_size,
+         kmer_size, io_read.ref_reg.strand]
+        for start in starts[valid]
+    ]
+    return sequences[valid], stats[valid], levels[valid], errors[valid], coordinates
 
 
-def iterate_pod5(pod5_reader, bam_reader, read_ids):
-    aggregate = [[], [], [], [], []]
-    counts = Counter()
+def iter_read_features(pod5_reader, bam_reader, read_ids, counts):
+    """Yield one read at a time so output writers control retained memory."""
     error_examples = []
     for read_id in read_ids:
         try:
@@ -214,21 +201,80 @@ def iterate_pod5(pod5_reader, bam_reader, read_ids):
             if FLAGS.resquiggle:
                 io_read.set_refine_signal_mapping(sig_map_refiner, ref_mapping=True)
             values = extract_kmer_features(io_read)
-            for destination, source in zip(aggregate, values):
-                destination.extend(source)
             counts["processed_read"] += 1
             counts["feature_rows"] += len(values[-1])
         except Exception as error:  # A bad raw read must not discard its split.
             counts["read_error"] += 1
             if len(error_examples) < 20:
                 error_examples.append(f"{read_id}: {type(error).__name__}: {error}")
+            continue
+        # Writer failures must propagate rather than being counted as bad reads.
+        yield values
     for message in error_examples:
         print(f"READ_ERROR {message}", file=sys.stderr)
     print("read_counts " + " ".join(f"{key}={counts[key]}" for key in sorted(counts)))
+
+
+def iterate_pod5(pod5_reader, bam_reader, read_ids):
+    """Retain the original aggregation API for callers requesting NPZ arrays."""
+    aggregate = [[], [], [], [], []]
+    counts = Counter()
+    for values in iter_read_features(pod5_reader, bam_reader, read_ids, counts):
+        for destination, source in zip(aggregate, values):
+            destination.extend(source)
     return (*aggregate, counts)
 
 
+def write_hdf5_read(reads, number, values):
+    """Store arrays and reference identity together using a path-safe group ID."""
+    sequences, stats, levels, errors, coordinates = values
+    rows = len(coordinates)
+    if not rows:
+        return 0
+    first = coordinates[0]
+    kmer_size = first[4]
+    arrays = {"seq": np.asarray(sequences), "stat": np.asarray(stats),
+              "level": np.asarray(levels), "bse": np.asarray(errors)}
+    shapes = {"seq": (rows, kmer_size, 4), "stat": (rows, kmer_size, 8),
+              "level": (rows, kmer_size), "bse": (rows, kmer_size, 4)}
+    for name, array in arrays.items():
+        if array.shape != shapes[name] or array.dtype.kind not in "fiu":
+            raise ValueError(f"Unexpected {name} feature array shape or dtype: {array.shape}")
+    for row in coordinates:
+        if (row[0], row[1], row[4], row[5]) != (first[0], first[1], kmer_size, first[5]):
+            raise ValueError("Per-read feature coordinates disagree on identity or strand")
+        if row[3] != row[2] + kmer_size:
+            raise ValueError("Invalid half-open feature coordinates")
+    group = reads.create_group(f"{number:012d}")
+    group.attrs.update(read_id=str(first[0]), ref_name=str(first[1]),
+                       strand=str(first[5]), kmer_length=int(kmer_size))
+    for name, array in arrays.items():
+        group.create_dataset(name, data=array)
+    group.create_dataset("start", data=np.asarray([row[2] for row in coordinates], dtype=np.int64))
+    return rows
+
+
+def require_h5py():
+    try:
+        import h5py
+    except ImportError as error:
+        raise ImportError("HDF5 features require h5py. Install h5py>=3.8,<4 in the preprocessing environment.") from error
+    return h5py
+
+
+def find_pod5_files(directory, split):
+    files = sorted((Path(directory) / split).rglob("*.pod5"))
+    single = Path(directory) / f"{split}.pod5"
+    if not files and single.is_file():
+        files = [single]
+    if not files:
+        raise FileNotFoundError(f"No POD5 files found for {split} in {directory}")
+    return files
+
+
 def iterate_split(split):
+    output_format = FLAGS.output_format
+    h5py = require_h5py() if output_format == "hdf5" else None
     bam_path = Path(FLAGS.bam) / f"{split}_sorted.bam"
     if not bam_path.is_file() or not Path(str(bam_path) + ".bai").is_file():
         raise FileNotFoundError(f"Missing indexed BAM: {bam_path}")
@@ -245,51 +291,59 @@ def iterate_split(split):
             bam_read_ids.add(alignment.query_name)
     print(f"split={split} candidate_bam_reads={len(bam_read_ids)}")
 
-    pod5_dir = Path(FLAGS.pod5_dir) / split
-    pod5_files = sorted(pod5_dir.rglob("*.pod5"))
-    if not pod5_files:
-        raise FileNotFoundError(f"No POD5 files found in {pod5_dir}")
-
-    aggregate = [[], [], [], [], []]
-    total_counts = Counter()
-    for pod5_path in tqdm.tqdm(pod5_files, desc=split):
-        with pod5.DatasetReader(pod5_path) as pod5_reader:
-            pod5_read_ids = set(pod5_reader.read_ids)
-            read_ids = sorted(pod5_read_ids.intersection(bam_read_ids), key=str)
-            values = iterate_pod5(pod5_reader, bam_reader, read_ids)
-        for destination, source in zip(aggregate, values[:5]):
-            destination.extend(source)
-        total_counts.update(values[5])
-
-    sequences, stats, levels, errors, coordinates = aggregate
-    if not coordinates:
-        raise RuntimeError(f"Feature extraction produced zero rows for {split}")
-    if not all(len(values) == len(coordinates) for values in aggregate):
-        raise RuntimeError(f"Feature array row-count mismatch for {split}")
-
+    pod5_files = find_pod5_files(FLAGS.pod5_dir, split)
     output_dir = Path(FLAGS.output)
     output_dir.mkdir(parents=True, exist_ok=True)
-    npz_path = output_dir / f"{split}.npz"
-    csv_path = output_dir / f"{split}.csv"
-    npz_temp = output_dir / f".{split}.npz.{FLAGS.run_id}.tmp"
-    csv_temp = output_dir / f".{split}.csv.{FLAGS.run_id}.tmp"
-    for temp in (npz_temp, csv_temp):
-        if temp.exists():
-            raise FileExistsError(f"Refusing to overwrite temporary output: {temp}")
-    with npz_temp.open("wb") as handle:
-        np.savez(
-            handle,
-            seq=np.asarray(sequences),
-            stat=np.asarray(stats),
-            level=np.asarray(levels),
-            bse=np.asarray(errors),
-        )
-    pd.DataFrame(coordinates, columns=COORD_COLUMNS).to_csv(csv_temp, index=False)
-    npz_temp.replace(npz_path)
-    csv_temp.replace(csv_path)
+    suffixes = (".h5",) if h5py else (".npz", ".csv")
+    targets = [output_dir / f"{split}{suffix}" for suffix in suffixes]
+    temps = [output_dir / f".{split}{suffix}.{FLAGS.run_id}.tmp" for suffix in suffixes]
+    for path in [*targets, *temps]:
+        if path.exists():
+            raise FileExistsError(f"Refusing to overwrite feature output: {path}")
+    aggregate = None if h5py else [[], [], [], [], []]
+    total_counts = Counter()
+    written_reads = 0
+    try:
+        with ExitStack() as stack:
+            if h5py:
+                store = stack.enter_context(h5py.File(temps[0], "x"))
+                store.attrs.update(schema=HDF5_SCHEMA, complete=False, kmer_length=FLAGS.kmer,
+                                   coordinate_system="0-based-half-open",
+                                   stat_columns=json.dumps(STAT_COLUMNS), sequence_columns="ACGT")
+                reads = store.create_group("reads")
+            for pod5_path in tqdm.tqdm(pod5_files, desc=split):
+                with pod5.DatasetReader(pod5_path) as pod5_reader:
+                    read_ids = set(pod5_reader.read_ids).intersection(bam_read_ids)
+                    if FLAGS.read_ids is not None:
+                        read_ids.intersection_update(FLAGS.read_ids)
+                    for values in iter_read_features(pod5_reader, bam_reader, sorted(read_ids, key=str), total_counts):
+                        if h5py:
+                            if write_hdf5_read(reads, written_reads, values):
+                                written_reads += 1
+                        else:
+                            for destination, source in zip(aggregate, values):
+                                destination.extend(source)
+            if not total_counts["feature_rows"]:
+                raise RuntimeError(f"Feature extraction produced zero rows for {split}")
+            if h5py:
+                store.attrs.update(feature_rows=total_counts["feature_rows"], read_count=written_reads,
+                                   read_counts=json.dumps(dict(total_counts)), complete=True)
+            else:
+                if any(len(values) != total_counts["feature_rows"] for values in aggregate):
+                    raise RuntimeError(f"Feature array row-count mismatch for {split}")
+                with temps[0].open("xb") as handle:
+                    np.savez(handle, **{name: np.asarray(values) for name, values in
+                                       zip(("seq", "stat", "level", "bse"), aggregate[:4])})
+                pd.DataFrame(aggregate[4], columns=COORD_COLUMNS).to_csv(temps[1], index=False)
+        for temp, target in zip(temps, targets):
+            temp.replace(target)
+    finally:
+        for temp in temps:
+            if temp.exists():
+                temp.unlink()
     print(
-        f"split={split} feature_rows={len(coordinates)} "
-        f"read_errors={total_counts['read_error']} output={npz_path}"
+        f"split={split} feature_rows={total_counts['feature_rows']} "
+        f"read_errors={total_counts['read_error']} output={targets[0]}"
     )
 
 
@@ -300,10 +354,15 @@ def parse_args(argv):
     parser.add_argument("--reg", required=True)
     parser.add_argument("--level", required=True)
     parser.add_argument("-o", "--output", required=True)
-    parser.add_argument("-t", "--threads", type=int, default=1)
+    parser.add_argument("-t", "--threads", type=int, default=1,
+                        help="Compatibility option; extraction processes splits sequentially")
     parser.add_argument("--splits", nargs="+", required=True)
     parser.add_argument("--kmer", type=int, default=9)
     parser.add_argument("--step", type=int, default=1)
+    parser.add_argument("--output-format", choices=["npz", "hdf5"], default="npz",
+                        help="hdf5 writes each read immediately and bounds feature memory per read")
+    parser.add_argument("--read-ids", "--read_ids", type=Path,
+                        help="Optional text file with one read ID per line")
     parser.add_argument(
         "--resquiggle",
         type=lambda value: str(value).lower() == "true",
@@ -316,8 +375,15 @@ def parse_args(argv):
     return parsed
 
 
-if __name__ == "__main__":
-    FLAGS = parse_args(sys.argv[1:])
+def main(argv=None):
+    global FLAGS, sig_map_refiner, regions, candidate_starts, pod5, io, refine_signal_map, util
+    FLAGS = parse_args(argv)
+    # Keep --help and feature-format tests usable without the raw-signal tools.
+    import pod5
+    from remora import io, refine_signal_map, util
+
+    if FLAGS.read_ids is not None:
+        FLAGS.read_ids = set(FLAGS.read_ids.read_text().splitlines()) - {""}
     sig_map_refiner = refine_signal_map.SigMapRefiner(
         kmer_model_filename=FLAGS.level,
         do_rough_rescale=True,
@@ -350,3 +416,7 @@ if __name__ == "__main__":
         split_numbers = [int(value) for value in FLAGS.splits]
     for split_number in split_numbers:
         iterate_split(f"split{split_number}")
+
+
+if __name__ == "__main__":
+    main()

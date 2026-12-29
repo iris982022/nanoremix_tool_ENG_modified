@@ -7,8 +7,8 @@
   "files": [
     {
       "path": ".github/workflows/tests.yml",
-      "bytes": 1420,
-      "sha256": "516dc8c55ccaa0725bca6596357b3dac37a1e979729f77df2bad84714d2e015b"
+      "bytes": 1442,
+      "sha256": "7b82e6af9e3e15d56096509b9fccabbaa41ea0e84130be0c98fb44793305141c"
     },
     {
       "path": ".gitignore",
@@ -18,7 +18,7 @@
     {
       "path": "DISTRIBUTION.json",
       "bytes": 1256,
-      "sha256": "f55636a412ec7841ab38bab6597fde0326124c0a9c2e76b615c55fecfe351ac5"
+      "sha256": "0fedf419816fb640ae41feef559befca6685120085bd5fb8ec0ab32a326cf3c9"
     },
     {
       "path": "LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 16271,
-      "sha256": "c3e4663f478c14b37d2dea55cc4938221f61aa9b611d3ec2f5e96308177466cb"
+      "bytes": 16302,
+      "sha256": "8089290acb9c307ceafd5e18bedd623393b0d21d12a3bae3e2aabcc59b78b00a"
     },
     {
       "path": "SECURITY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "USER_GUIDE.md",
-      "bytes": 22904,
-      "sha256": "d69fb2cd6d0e4404b60219b4b27ff030befe4852c9b1e44701e61d107441d402"
+      "bytes": 23229,
+      "sha256": "76a49a62ad3b11aa1f2cda3a46d3aa99ea0c4375d6d52b31a052d9c3f5a745ce"
     },
     {
       "path": "constraints-models.txt",
@@ -122,8 +122,8 @@
     },
     {
       "path": "docs/guide_20261104/PREPROCESSING.md",
-      "bytes": 8644,
-      "sha256": "e0f9a139d89c1b8af2b53c058a95befaaff83c50b56c9201a14ce4af25bb87f6"
+      "bytes": 11348,
+      "sha256": "e648ae34df339c68930b783a1072f83eeee480704d42156cac52388b3f04ca63"
     },
     {
       "path": "docs/guide_20261104/examples/README.md",
@@ -192,8 +192,8 @@
     },
     {
       "path": "environments/README.md",
-      "bytes": 1186,
-      "sha256": "c4cb7d86ea669d7efa5da744c6223932abcfb583a62d0433a86a944ea4f11cf0"
+      "bytes": 1519,
+      "sha256": "9ff3e067eb33d13be1123580dd8d604bbf32f35d2c94a0fdecf05e6acbd42bc8"
     },
     {
       "path": "examples/make_demo.py",
@@ -212,8 +212,8 @@
     },
     {
       "path": "pyproject.toml",
-      "bytes": 697,
-      "sha256": "d0bed19ad3e0a26047490e878d82cb37d8fc21f44df8ca94fdb72237b3db384f"
+      "bytes": 727,
+      "sha256": "8d7e5aa570e906eff54f23262507c614fd71266d552764b92bafc8433064ce73"
     },
     {
       "path": "src/nanoremix/__init__.py",
@@ -382,8 +382,13 @@
     },
     {
       "path": "tests/test_release_package.py",
-      "bytes": 3577,
-      "sha256": "38a4bc95d240abbb00ad134d2efae993d80e978db322e107d42b8df39ac58f5b"
+      "bytes": 3648,
+      "sha256": "1f9035464f4ce26578ca5d8c39bdeef60e0cd05bd89953cd29730e2f64f3a3dd"
+    },
+    {
+      "path": "tests/test_rna004_preprocessing.py",
+      "bytes": 13367,
+      "sha256": "019aaf6f698615c2ba26e5564e0b2cb932afb1d26d9ea6eed2463b690e3bd68d"
     },
     {
       "path": "tests/test_sequences.py",
@@ -407,8 +412,8 @@
     },
     {
       "path": "upstream_reference/README.md",
-      "bytes": 712,
-      "sha256": "6784bde87b283aacecc153b08dd855d873c524f07a2d0fed56ebd5a2d6aa8b27"
+      "bytes": 851,
+      "sha256": "5ff4ca05e6119e6b97d80c067d3ebf91f5f53f585fffde5bb56671f624e2dbac"
     },
     {
       "path": "upstream_reference/RNA002/config.sh",
@@ -477,8 +482,8 @@
     },
     {
       "path": "upstream_reference/RNA004/preprocess_human_pipeline/merge_step6.py",
-      "bytes": 3014,
-      "sha256": "42ade5a2d201c843563617d21d4d72a8682ca8a3713f349719cd5201f9713742"
+      "bytes": 7599,
+      "sha256": "99389b84b8225ba6f6fb3669793909faeeb3aad332d4ee1a15b7f426fd9a5cd5"
     },
     {
       "path": "upstream_reference/RNA004/preprocess_human_pipeline/prepare_model_input.py",
@@ -487,13 +492,13 @@
     },
     {
       "path": "upstream_reference/RNA004/preprocess_pipeline/feature_extraction_rna004.py",
-      "bytes": 13966,
-      "sha256": "f84f2910e8d7130b781e3917bd3269176319c03f9a5c1e6e62fff78c709316b3"
+      "bytes": 18082,
+      "sha256": "8f42a8e5537a9cdd056c3ec4fb6734b99be248c0cc7d37ef5fb0ac6e1f03fcf3"
     },
     {
       "path": "upstream_reference/SOURCE_MAPPING.json",
-      "bytes": 5781,
-      "sha256": "424da096f2e8ea5ac24ec2babeea17bc5bfaffe6152b7e30993aa6981555f03b"
+      "bytes": 6344,
+      "sha256": "9fbead249a137bec4cf9460416ea9b23d75297da87fa64526e40e5871562211c"
     },
     {
       "path": "verification/README.md",

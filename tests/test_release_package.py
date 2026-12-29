@@ -32,7 +32,8 @@ def test_release_excludes_source_documents_and_weights(tmp_path):
     }
     packaged = {item["path"] for item in report["files"]}
     assert diagrams <= packaged
-    assert report["file_count"] <= 99 + len(diagrams)
+    assert report["file_count"] <= 100 + len(diagrams)
+    assert (package / "tests/test_rna004_preprocessing.py").is_file()
     assert not (package / "models").exists()
     assert not (package / ".git").exists()
     assert (package / ".github/workflows/tests.yml").is_file()

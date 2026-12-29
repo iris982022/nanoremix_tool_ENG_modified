@@ -118,7 +118,7 @@ nanoremix predict --input /path/to/sample002.prepared_with_coordinates.csv \
 
 # 3. RNA004 POD5 to Step6
 
-This template uses Dorado 1.3.0 with `rna004_130bps_hac@v5.2.0` and ont-remora 3.3.0. Organize POD5 files under `pod5/split0/`. For multiple splits, repeat the extraction for each split before merging. Use the same reference for the aligner, regions and any later FASTA context extraction.
+This template uses Dorado 1.3.0 with `rna004_130bps_hac@v5.2.0` and ont-remora 3.3.0. Install `h5py>=3.8,<4` in the Remora environment for HDF5 streaming. Organize POD5 files under `pod5/split0/`. The extractor also accepts a single `pod5/split0.pod5` file. For multiple splits, repeat the extraction for each split before merging. Use the same reference for the aligner, regions and any later FASTA context extraction.
 
 ```bash
 set -euo pipefail
@@ -157,13 +157,35 @@ samtools index "$TASK004_RUN/aligned/split0_sorted.bam"
   --pod5_dir "$TASK004_RUN/pod5" --bam "$TASK004_RUN/aligned" \
   --reg "$TASK004_REGIONS" --level "$TASK004_LEVELS" \
   --output "$TASK004_RUN/features" --threads 8 --run-id sample004 \
-  --splits 0 --kmer 9 --step 1 --resquiggle True
+  --splits 0 --kmer 9 --step 1 --resquiggle True --output-format hdf5
 
 "$TASK004_PY" "$TASK004_MERGE" --input-dir "$TASK004_RUN/features" \
-  --output "$TASK004_RUN/step6/data_df.csv"
+  --output "$TASK004_RUN/step6/data_df.csv" --chunk-size 10000
 ```
 
 Regions are a CSV with `seqnames,start,end,strand`. The zero-based interval `[start,end)` enumerates 9-mer left starts. For a target center at position `p`, the nine neighboring 9-mer starts used to build one 17 nt context span `[p-8,p+1)` when all nine are within range. Confirm the coordinate convention and candidate coverage for your reference.
+
+**Feature output and memory use**
+
+The HDF5 mode writes `features/split0.h5`. Each read is written as soon as its windows are extracted, keeping feature memory proportional to read size. Candidate indexes, read-ID sets and the BAM/POD5 indexes still consume memory. Window assembly uses NumPy array operations while retaining the existing signal statistics, coordinate rules, read-length filter and strand orientation. Actual runtime depends on read length, candidate coverage, Remora and storage performance.
+
+The file contains a `reads` group with numbered subgroups. Each subgroup stores `read_id`, `ref_name`, `strand` and `kmer_length` as attributes. Its datasets are
+
+| Dataset | Shape for N windows | Meaning |
+| --- | --- | --- |
+| `seq` | N × 9 × 4 | A, C, G, T one-hot sequence |
+| `stat` | N × 9 × 8 | mean, sd, dwell, min, q1, median, q3, max |
+| `level` | N × 9 | Theoretical k-mer levels |
+| `bse` | N × 9 × 4 | Insertion, deletion, mismatch and quality features |
+| `start` | N | Zero-based reference starts |
+
+Read and reference names are attributes, so names containing `/` do not create unintended groups. Root attributes record the NanoRemix schema, column order, coordinate convention, completion state and row counts. Coordinates are embedded in HDF5, so this mode needs no coordinate CSV sidecar. This schema is produced by the NanoRemix extractor. An external HDF5 file needs the same schema and metadata before this merger can read it.
+
+`merge_step6.py` reads HDF5 in batches controlled by `--chunk-size`, validates the schema and arrays, and writes the same Step6 columns as the NPZ route. It selects mean, sd, median and dwell as `mean_outputN`, `std_outputN`, `median_outputN` and `length_outputN`. The downstream `nanoremix prepare` and prediction commands stay the same.
+
+Omitting `--output-format` keeps the NPZ/CSV output used by the historical Slurm template. An explicit `--output-format npz` does the same. Each NPZ needs its matching CSV. The merger accepts both formats across different splits, and rejects two formats with the same split name to prevent duplicate rows. Use a fresh feature directory and a new Step6 output filename for each run.
+
+`--read-ids read_ids.txt` optionally limits extraction to the listed read IDs, one per line. The alias `--read_ids` is also accepted. The existing filter still excludes reads of 500 nt or less. `--threads` remains a compatibility parameter. This script processes reads and splits sequentially, so changing it does not start parallel workers.
 
 <br>
 
