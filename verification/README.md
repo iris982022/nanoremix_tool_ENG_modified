@@ -4,7 +4,7 @@ From the repository root, run:
 
 ```bash
 python verification/verify_distribution.py
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev,preprocess]'
 python -m pytest -q
 ```
 
